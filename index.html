@@ -895,11 +895,12 @@ function placeOrder(lines,total){const err=$m('payErr'),fail=t=>{err.textContent
 /* ===== Order emails to the customer (placed / processing / shipped / delivered / cancelled) ===== */
 /* In EmailJS make a 3rd template: To Email = {{to_email}}, then paste its Template ID below. */
 const ORDER_TEMPLATE='template_r7hqwts';
-const orderMailReady=()=>![ORDER_TEMPLATE,EMAILJS.service,EMAILJS.key].some(v=>/^YOUR_/.test(v));
+const ORDER_SERVICE='service_wpnt43g',ORDER_KEY='L37BUBA4g-PMOs0kc';
+const orderMailReady=()=>![ORDER_TEMPLATE,ORDER_SERVICE,ORDER_KEY].some(v=>/^YOUR_/.test(v));
 const STATUS_MSG={Pending:'We received your order. We will start processing it soon.',Processing:'Good news! We are now preparing your order.',Shipped:'Your order has been shipped and is on its way to you.',Delivered:'Your order has been delivered. Thank you for shopping with Naval Arsenal!',Cancelled:'Your order has been cancelled. If you did not ask for this, please contact us by replying to this email.'};
 async function mailOrder(email,o,st){if(!orderMailReady()||!o)return false;
  const u=users()[email]||{},name=(o.customer&&o.customer.name)||u.name||'Collector';
- try{const r=await fetch('https://api.emailjs.com/api/v1.0/email/send',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({service_id:EMAILJS.service,template_id:ORDER_TEMPLATE,user_id:EMAILJS.key,template_params:{to_email:email,to_name:name,order_ref:o.ref,order_status:st==='Pending'?'Order received':st,status_message:STATUS_MSG[st]||'',order_items:o.lines.map(l=>l.qty+'× '+unesc(l.name)).join(', '),order_total:money(o.total),payment_method:o.payment?o.payment.label+' ('+o.payment.status+')':'',delivery_address:(o.customer&&o.customer.address)||u.address||''}})});
+ try{const r=await fetch('https://api.emailjs.com/api/v1.0/email/send',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({service_id:ORDER_SERVICE,template_id:ORDER_TEMPLATE,user_id:ORDER_KEY,template_params:{to_email:email,to_name:name,order_ref:o.ref,order_status:st==='Pending'?'Order received':st,status_message:STATUS_MSG[st]||'',order_items:o.lines.map(l=>l.qty+'× '+unesc(l.name)).join(', '),order_total:money(o.total),payment_method:o.payment?o.payment.label+' ('+o.payment.status+')':'',delivery_address:(o.customer&&o.customer.address)||u.address||''}})});
   if(r.ok){window.MAIL_ERR='';return true}
   let t='';try{t=(await r.text()).slice(0,140)}catch(e){}
   window.MAIL_ERR='['+r.status+'] '+t;return false}catch(x){window.MAIL_ERR='['+(x&&x.message||'network error')+']';return false}}
