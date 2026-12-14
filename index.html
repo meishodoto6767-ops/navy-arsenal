@@ -719,7 +719,7 @@ async function admStatus(sel){const email=sel.dataset.email,ref=sel.dataset.ref,
  setStatus(email,ref,st);sel.className='st-'+st;render();
  if(!ready){toast('Status updated. Customer email is not set up yet.',true);return}
  const o=LS.get(okey(email),[]).find(x=>x.ref===ref),r=await mailOrder(email,o,st);
- toast(r?'Status updated and email sent to '+email:'Status updated, but the email to '+email+' could not be sent.',r)}
+ toast(r?'Status updated and email sent to '+email:'Status updated, but the email to '+email+' could not be sent. '+(window.MAIL_ERR||''),r)}
 function admProdList(){const q=ADM.pq.toLowerCase(),box=$m('admList');
  const ps=products.filter(p=>!q||[p.name,p.class,p.country].join(' ').toLowerCase().includes(q)),shown=ps.slice(0,ADM.pn);
  box.innerHTML=ps.length?`<div class="adm-tblwrap"><table class="adm-tbl"><thead><tr><th>Model</th><th>Class</th><th>Country</th><th>Price</th><th>Stock</th><th></th></tr></thead><tbody>${shown.map(p=>`<tr><td><strong>${p.name}</strong></td><td>${p.class}</td><td>${p.country}</td><td>${money(p.price)}</td><td class="${p.stock<=3?'low':''}">${p.stock===0?'Sold out':p.stock}</td><td class="act"><button class="btn" onclick="admProdForm(${p.id})">Edit</button> <button class="btn danger" onclick="admDel(${p.id})">Delete</button></td></tr>`).join('')}</tbody></table></div><p class="adm-more"><small>Showing ${shown.length} of ${ps.length}</small>${ps.length>shown.length?' <button class="btn" onclick="ADM.pn+=50;admProdList()">Show more</button>':''}</p>`:'<div class="empty">No models match.</div>'}
@@ -900,9 +900,11 @@ const STATUS_MSG={Pending:'We received your order. We will start processing it s
 async function mailOrder(email,o,st){if(!orderMailReady()||!o)return false;
  const u=users()[email]||{},name=(o.customer&&o.customer.name)||u.name||'Collector';
  try{const r=await fetch('https://api.emailjs.com/api/v1.0/email/send',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({service_id:EMAILJS.service,template_id:ORDER_TEMPLATE,user_id:EMAILJS.key,template_params:{to_email:email,to_name:name,order_ref:o.ref,order_status:st==='Pending'?'Order received':st,status_message:STATUS_MSG[st]||'',order_items:o.lines.map(l=>l.qty+'× '+unesc(l.name)).join(', '),order_total:money(o.total),payment_method:o.payment?o.payment.label+' ('+o.payment.status+')':'',delivery_address:(o.customer&&o.customer.address)||u.address||''}})});
-  return r.ok}catch(x){return false}}
+  if(r.ok){window.MAIL_ERR='';return true}
+  let t='';try{t=(await r.text()).slice(0,140)}catch(e){}
+  window.MAIL_ERR='['+r.status+'] '+t;return false}catch(x){window.MAIL_ERR='['+(x&&x.message||'network error')+']';return false}}
 function toast(msg,ok){let t=$m('admToast');if(!t){t=document.createElement('div');t.id='admToast';t.style.cssText='position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:99;padding:12px 18px;border-radius:8px;color:#fff;font-weight:700;box-shadow:0 8px 24px #0004;max-width:90vw';document.body.append(t)}
- t.textContent=msg;t.style.background=ok?'#2c7a58':'#b8433a';t.style.display='block';clearTimeout(t._h);t._h=setTimeout(()=>t.style.display='none',5000)}
+ t.textContent=msg;t.style.background=ok?'#2c7a58':'#b8433a';t.style.display='block';clearTimeout(t._h);t._h=setTimeout(()=>t.style.display='none',ok?5000:12000)}
 
 /* ===== Delete customers (admin) ===== */
 function deleteCustomer(email){
