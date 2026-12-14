@@ -1,0 +1,806 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#dde9f6">
+<meta name="description" content="Naval Arsenal: collectible WWII ship models and a searchable registry of 350 notable warships from seven navies.">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; connect-src https://api.emailjs.com; form-action 'none'; base-uri 'none'">
+<title>Naval Arsenal — WWII Ship Models</title>
+<style>
+:root{
+  --bg:#e0ebf7;--panel:#d1e0ef;--panel2:#c7d9eb;--line:#b2c7d9;
+  --text:#0b1012;--muted:#475865;--gold:#2967a5;--gold2:#1d4873;
+  --blue:#97bdda;--green:#46715a;--danger:#7f2b1d;--shadow:0 18px 55px #0006;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--text);font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;line-height:1.55}
+button,input,select{font:inherit}
+button{cursor:pointer}
+a{color:inherit;text-decoration:none}
+.wrap{width:min(1160px,calc(100% - 40px));margin:auto}
+.eyebrow{color:var(--gold2);font-size:.72rem;letter-spacing:.2em;text-transform:uppercase;font-weight:800}
+header{position:sticky;top:0;z-index:20;background:#e0ebf7eF;border-bottom:1px solid #b2c7d9;backdrop-filter:blur(14px)}
+.nav{height:74px;display:flex;align-items:center;justify-content:space-between;gap:24px}
+.brand{display:flex;align-items:center;gap:12px;font-weight:900;letter-spacing:.09em}
+.brand-mark{width:38px;height:38px;border:1px solid var(--gold);display:grid;place-items:center;color:var(--gold);font-size:1.15rem;transform:rotate(45deg)}
+.brand-mark span{transform:rotate(-45deg)}
+.navlinks{display:flex;gap:25px;color:var(--muted);font-size:.9rem}
+.navlinks a:hover{color:var(--gold2)}
+.nav-actions{display:flex;gap:10px;align-items:center}
+.btn{border:1px solid var(--line);background:transparent;color:var(--text);padding:10px 15px;border-radius:4px;font-weight:750;transition:.2s}
+.btn:hover{border-color:var(--gold);color:var(--gold2);transform:translateY(-1px)}
+.btn.gold{background:var(--gold);border-color:var(--gold);color:#dde6ee}
+.btn.gold:hover{background:var(--gold2);color:#dde6ee}
+.cart-count{display:inline-grid;place-items:center;min-width:20px;height:20px;padding:0 5px;border-radius:20px;background:var(--gold);color:#dfe7ef;font-size:.72rem;margin-left:5px}
+.menu-toggle{display:none}
+.hero{position:relative;overflow:hidden;border-bottom:1px solid var(--line);background:
+ radial-gradient(ellipse at 74% 45%,#94b4ce88,transparent 40%),
+ linear-gradient(115deg,#d5e5f4 0%,#c5dbef 52%,#dde9f6 100%)}
+.hero:before{content:"";position:absolute;inset:0;opacity:.18;background-image:linear-gradient(#3e526022 1px,transparent 1px),linear-gradient(90deg,#3e526022 1px,transparent 1px);background-size:48px 48px;mask-image:linear-gradient(90deg,black,transparent)}
+.hero-inner{position:relative;display:grid;grid-template-columns:1.05fr .95fr;align-items:center;gap:35px;min-height:530px;padding:68px 0}
+h1{font-family:Georgia,serif;font-size:clamp(3rem,6vw,5.5rem);line-height:.98;letter-spacing:-.045em;margin:16px 0 20px;font-weight:500}
+h1 em{font-style:normal;color:var(--gold2)}
+.hero p{max-width:540px;color:#313e46;font-size:1.05rem}
+.hero-cta{display:flex;gap:12px;flex-wrap:wrap;margin-top:28px}
+.hero-note{font-size:.78rem;color:var(--muted);margin-top:18px}
+.hero-art{position:relative;min-height:330px;display:grid;place-items:center}
+.sea-disc{width:min(420px,90%);aspect-ratio:1;border:1px solid #24598e66;border-radius:50%;display:grid;place-items:center;position:relative;background:radial-gradient(circle,#95b3ca88 0%,#c2d9eb66 50%,transparent 70%);box-shadow:inset 0 0 70px #327dc812}
+.sea-disc:before,.sea-disc:after{content:"";position:absolute;border:1px dashed #327dc855;border-radius:50%;inset:10%}
+.sea-disc:after{inset:23%;border-style:solid;opacity:.45}
+.ship-art{width:88%;filter:drop-shadow(0 18px 13px #0009)}
+.art-label{position:absolute;bottom:12px;right:2%;padding:10px 14px;background:#dbe8f5d9;border:1px solid var(--line);font-size:.72rem;letter-spacing:.12em;color:var(--gold2)}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);border-bottom:1px solid var(--line);background:#d9e7f4}
+.stat{padding:22px 16px;text-align:center;border-right:1px solid var(--line)}
+.stat:last-child{border:0}.stat strong{display:block;font:1.55rem Georgia,serif;color:var(--gold2)}.stat span{font-size:.72rem;color:var(--muted);letter-spacing:.12em;text-transform:uppercase}
+.section{padding:72px 0}
+.section-head{display:flex;justify-content:space-between;align-items:end;gap:20px;margin-bottom:28px}
+h2{font:clamp(2rem,4vw,3rem) Georgia,serif;margin:8px 0 0;font-weight:500}
+.section-head p{color:var(--muted);max-width:440px;margin:0}
+.category-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.category{border:1px solid var(--line);background:linear-gradient(140deg,#c7d9eb,#d6e4f2);padding:19px;text-align:left;color:var(--text);min-height:116px;position:relative;transition:.2s}
+.category:hover,.category.active{border-color:var(--gold);background:linear-gradient(140deg,#b5c8d9,#c9daeb);transform:translateY(-2px)}
+.category .icon{font-size:1.35rem;color:var(--gold2)}
+.category strong{display:block;margin-top:10px}.category small{color:var(--muted)}
+.toolbar{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:22px}
+.search{flex:1;min-width:220px;position:relative}
+.search input,select{width:100%;background:#d6e4f2;border:1px solid var(--line);color:var(--text);padding:12px 14px;border-radius:4px;outline:none}
+.search input:focus,select:focus{border-color:var(--gold)}
+select{width:auto;min-width:175px}
+.result-count{color:var(--muted);font-size:.85rem;align-self:center;margin-left:auto}
+.products{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.product{background:var(--panel);border:1px solid var(--line);transition:.22s;overflow:hidden;display:flex;flex-direction:column}
+.product:hover{transform:translateY(-4px);border-color:#aa9672;box-shadow:var(--shadow)}
+.product-visual{height:190px;position:relative;overflow:hidden;background:linear-gradient(145deg,#b2cbdf,#d9e7f4);display:grid;place-items:center}
+.product-visual:after{content:"";position:absolute;inset:auto 0 0;height:65%;background:linear-gradient(transparent,#e0ebf799)}
+.ship-svg{width:88%;height:78%;position:relative;z-index:1;filter:drop-shadow(0 12px 7px #0008)}
+.scale{position:absolute;z-index:2;top:12px;left:12px;background:#dde9f6c9;border:1px solid #6e808e55;color:#1a2226;padding:4px 8px;font-size:.67rem;letter-spacing:.1em}
+.product-body{padding:18px;display:flex;flex-direction:column;flex:1}
+.tag{color:var(--gold2);font-size:.68rem;text-transform:uppercase;letter-spacing:.14em;font-weight:800}
+.product h3{font:1.4rem Georgia,serif;margin:7px 0 5px}
+.product p{color:var(--muted);font-size:.85rem;margin:0 0 15px;min-height:42px}
+.specs{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:16px}
+.specs span{font-size:.7rem;color:#313e46;border:1px solid var(--line);padding:4px 7px}
+.product-foot{margin-top:auto;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.price{font-weight:850;color:var(--gold2);font-size:1.1rem}
+.add{background:var(--gold);border:0;color:#dde6ee;font-weight:850;padding:9px 12px;border-radius:3px}
+.add:hover{background:var(--gold2)}
+.empty{grid-column:1/-1;padding:40px;text-align:center;color:var(--muted);border:1px dashed var(--line)}
+.history{background:#d6e4f2;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.history-grid{display:grid;grid-template-columns:1fr 1fr;gap:40px;align-items:center}
+.history-card{border:1px solid var(--line);padding:25px;background:#ccdeef}
+.history-card h3{font:1.5rem Georgia,serif;margin:0 0 8px}
+.history-card p{color:var(--muted);margin:0}
+.notice{border-left:3px solid var(--gold);padding:14px 17px;background:#c7d6e7;color:#313e46;font-size:.88rem}
+footer{padding:35px 0;color:var(--muted);font-size:.82rem}
+.footer-inner{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}
+.overlay{position:fixed;inset:0;background:#0009;z-index:40;opacity:0;pointer-events:none;transition:.2s}
+.overlay.show{opacity:1;pointer-events:auto}
+.cart-panel{position:fixed;right:0;top:0;height:100%;width:min(440px,100%);background:#d6e4f2;border-left:1px solid var(--line);z-index:50;transform:translateX(105%);transition:.25s;display:flex;flex-direction:column}
+.cart-panel.open{transform:translateX(0)}
+.cart-head{padding:22px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center}
+.cart-head h3{font:1.6rem Georgia,serif;margin:0}
+.cart-items{padding:18px;overflow:auto;flex:1}
+.cart-item{display:grid;grid-template-columns:1fr auto;gap:10px;padding:14px 0;border-bottom:1px solid var(--line)}
+.cart-item small{display:block;color:var(--muted)}
+.qty{display:flex;align-items:center;gap:8px;margin-top:8px}
+.qty button{background:transparent;color:var(--gold2);border:1px solid var(--line);width:25px;height:25px}
+.remove{background:none;border:0;color:var(--danger);font-size:.78rem}
+.cart-bottom{padding:20px;border-top:1px solid var(--line)}
+.total{display:flex;justify-content:space-between;font-weight:850;margin-bottom:15px}
+.cart-bottom .btn{width:100%}
+.modal{position:fixed;inset:0;z-index:60;display:none;place-items:center;padding:20px;background:#000b}
+.modal.show{display:grid}
+.modal-card{width:min(540px,100%);background:#ccdeef;border:1px solid var(--line);padding:28px;box-shadow:var(--shadow)}
+.modal-card h3{font:1.8rem Georgia,serif;margin:0 0 8px}
+.modal-card p{color:var(--muted)}
+.close{background:transparent;border:1px solid var(--line);color:var(--text);padding:6px 10px}
+@media(max-width:850px){.hero-inner{grid-template-columns:1fr;padding:55px 0}.hero-art{min-height:270px}.category-grid{grid-template-columns:repeat(2,1fr)}.products{grid-template-columns:repeat(2,1fr)}.history-grid{grid-template-columns:1fr}}
+@media(max-width:600px){.wrap{width:min(100% - 28px,1160px)}.nav{height:64px}.navlinks{display:none;position:absolute;top:64px;left:0;right:0;background:#e0ebf7;padding:18px 22px;border-bottom:1px solid var(--line);flex-direction:column;gap:15px}.navlinks.show{display:flex}.menu-toggle{display:block}.nav-actions .btn:first-child{display:none}.brand{font-size:.85rem}.hero-inner{min-height:0}.hero-art{min-height:230px}.stats{grid-template-columns:repeat(2,1fr)}.stat:nth-child(2){border-right:0}.stat:nth-child(-n+2){border-bottom:1px solid var(--line)}.section{padding:52px 0}.section-head{display:block}.section-head p{margin-top:12px}.products{grid-template-columns:1fr}.product-visual{height:210px}.category-grid{gap:8px}.category{padding:14px;min-height:105px}.toolbar select{flex:1}.result-count{width:100%;margin:0}}
+
+.fleet-tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}
+.fleet-tabs button{background:transparent;border:1px solid var(--line);color:var(--muted);padding:9px 14px;border-radius:4px;font-weight:700}
+.fleet-tabs button:hover{border-color:var(--gold);color:var(--gold2)}
+.fleet-tabs button[aria-pressed=true]{background:var(--gold);border-color:var(--gold);color:#dde6ee}
+.fleet-meta{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:baseline;margin:6px 0 18px}
+.fleet-meta h3{font:1.7rem Georgia,serif;margin:0;font-weight:500}.fleet-meta span{color:var(--muted);font-size:.85rem}
+.fleet-cat{border:1px solid var(--line);background:var(--panel);margin-bottom:12px}
+.fleet-cat>summary{cursor:pointer;padding:14px 18px;font-weight:750;display:flex;justify-content:space-between;gap:12px;list-style:none}
+.fleet-cat>summary::-webkit-details-marker{display:none}
+.fleet-cat>summary small{color:var(--muted);font-weight:400}
+.fleet-cat[open]>summary{border-bottom:1px solid var(--line);color:var(--gold2)}
+.ship-row{display:grid;grid-template-columns:48px minmax(130px,230px) 1fr;gap:14px;padding:10px 18px;border-bottom:1px solid #bfd3e4;font-size:.92rem}
+.ship-row:last-child{border:0}.ship-row .n{color:var(--muted)}.ship-row .s{font-weight:700}.ship-row .t{color:#313e46}
+.ship-row .c{display:none;color:var(--gold2);font-size:.75rem}
+.searching .ship-row{grid-template-columns:48px minmax(130px,230px) 1fr}
+.fleet-note{color:var(--muted);font-size:.85rem;border-left:2px solid var(--gold);padding:4px 14px;margin:0 0 20px}
+.fleet-empty{padding:30px;border:1px dashed var(--line);color:var(--muted);text-align:center}
+.faq details{border:1px solid var(--line);background:var(--panel);margin-bottom:10px}
+.faq summary{cursor:pointer;padding:15px 18px;font-weight:700}
+.faq details[open] summary{color:var(--gold2)}.faq p{margin:0;padding:0 18px 16px;color:#313e46}
+.contact-grid{display:grid;grid-template-columns:1fr 1.2fr;gap:30px;align-items:start}
+.contact-card,.contact-form{border:1px solid var(--line);background:var(--panel);padding:26px}
+.contact-card dt{color:var(--muted);font-size:.8rem;margin-top:14px}.contact-card dd{margin:2px 0 0;font-weight:650}
+.contact-card a,.faq a,.ship-row a,footer a{color:var(--gold2);text-decoration:underline;text-underline-offset:3px}
+.contact-form label{display:block;font-size:.85rem;color:var(--muted);margin:0 0 14px}
+.contact-form input,.contact-form textarea{width:100%;margin-top:5px;background:#d6e4f2;border:1px solid var(--line);color:var(--text);padding:11px 13px;border-radius:4px;font:inherit}
+.contact-form input:focus,.contact-form textarea:focus{outline:none;border-color:var(--gold)}
+.form-status{margin:12px 0 0;color:var(--green);font-size:.88rem;min-height:1.3em}
+.footer-links{display:flex;gap:16px;flex-wrap:wrap}
+.skip{position:absolute;left:-999px;top:0;background:var(--gold);color:#dde6ee;padding:10px 14px;z-index:99}.skip:focus{left:10px;top:10px}
+:focus-visible{outline:2px solid var(--gold2);outline-offset:2px}
+@media(max-width:850px){.contact-grid{grid-template-columns:1fr}}
+@media(max-width:600px){.ship-row{grid-template-columns:34px 1fr;gap:4px 10px;padding:10px 14px}.ship-row .t{grid-column:2}.ship-row .c{grid-column:2}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+
+/* Blueprint theme */
+:root{--bg:#f3f7fb;--panel:#fff;--panel2:#e8f0f7;--line:#b9cbdc;--text:#0e2740;--muted:#566f86;--gold:#1c5ea8;--gold2:#144a86;--blue:#1c5ea8;--green:#2c7a58;--danger:#b8433a;--shadow:0 10px 30px #0a2a4a1a}
+body{background-color:var(--bg);background-image:linear-gradient(#1c5ea812 1px,transparent 1px),linear-gradient(90deg,#1c5ea812 1px,transparent 1px);background-size:32px 32px;background-attachment:fixed}
+h1,h2,h3,.stat strong{font-family:"Helvetica Neue",Arial,ui-sans-serif,sans-serif!important;font-weight:650;letter-spacing:-.03em}
+.eyebrow,.stat span,.art-label,.ship-row .n,.ship-row .c,.fleet-meta span,.result-count{font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace}
+header{background:#f3f7fbf2;border-bottom:1px solid var(--gold)}
+.hero{background:linear-gradient(180deg,#e6eff8,#f3f7fb)}
+.hero:before{opacity:1;mask-image:none;background-image:linear-gradient(#1c5ea81f 1px,transparent 1px),linear-gradient(90deg,#1c5ea81f 1px,transparent 1px);background-size:48px 48px}
+.sea-disc{border-color:#1c5ea8aa;background:radial-gradient(circle,#fff 0%,#dfeaf5 62%,transparent 72%);box-shadow:none}
+.sea-disc:before,.sea-disc:after{border-color:#1c5ea866}
+.ship-art{filter:drop-shadow(0 8px 8px #0a2a4a26)}
+.art-label{background:#fff;color:var(--gold2)}
+.stats{background:#fff}
+.section-head{border-bottom:1px solid var(--line);padding-bottom:18px}
+.btn.gold,.btn.gold:hover{color:#fff}
+.cart-count,.fleet-tabs button[aria-pressed=true]{color:#fff}
+.category,.fleet-cat,.contact-card,.contact-form,.faq details{background:#fff;box-shadow:0 1px 0 #1c5ea81a}
+.category:hover,.category.active{background:#eaf2fa}
+.ship-row{border-bottom-color:#dbe6f0}.ship-row .t{color:#35516b}
+.search input,select,.contact-form input,.contact-form textarea{background:#fff}
+.skip,.btn.gold{background:var(--gold)}.skip{color:#fff}
+
+.btn{white-space:nowrap}
+.auth-card{width:min(460px,100%);max-height:92vh;overflow:auto;background:#eaf2fa;border-radius:10px}
+.auth-card h3{font:2.3rem Georgia,serif;margin:4px 0 6px}
+.auth-card label{display:block;font-weight:750;margin:14px 0 6px}
+.auth-card input,.auth-card textarea{width:100%;padding:14px;border:1px solid var(--line);border-radius:8px;background:#fff;font:inherit;color:var(--text);outline:none}
+.auth-card input:focus,.auth-card textarea:focus{border-color:var(--gold)}
+.auth-card .pw{position:relative}.auth-card .pw input{padding-right:46px}
+.auth-card .pw button{position:absolute;right:6px;top:50%;transform:translateY(-50%);border:0;background:none;font-size:1.15rem;padding:8px}
+.auth-card .keep{display:flex;gap:9px;align-items:center;margin:14px 0}
+.auth-card .keep input{width:auto;padding:0}.auth-card .keep label{margin:0;font-weight:400}
+.auth-card .btn.gold{width:100%;padding:14px;border-radius:8px;font-size:1rem}
+.auth-card .btn.out{width:100%;padding:12px;border-radius:8px;margin-top:10px}
+.auth-err{color:var(--danger);font-size:.88rem;min-height:1.3em;margin:10px 0 0}
+.auth-ok{color:var(--green);font-size:.88rem;margin:8px 0 0}
+.auth-switch{text-align:center;margin:16px 0 0}.auth-switch a{color:var(--gold2);font-weight:800;text-decoration:underline;cursor:pointer}
+.auth-fine{color:var(--muted);font-size:.74rem;margin:12px 0 0}
+html,body{max-width:100%;overflow-x:clip}
+.nav{min-width:0}.brand,.navlinks a{white-space:nowrap}.nav-actions{flex-shrink:0}
+@media(max-width:1100px){.nav{height:64px}.navlinks{display:none;position:absolute;top:64px;left:0;right:0;background:#e0ebf7;padding:18px 22px;border-bottom:1px solid var(--line);flex-direction:column;gap:15px}.navlinks.show{display:flex}.menu-toggle{display:block}.nav-actions .btn:first-child{display:none}}
+@media(min-width:1500px){.wrap{width:min(1360px,calc(100% - 80px))}}
+
+#classFilter{min-width:220px}
+@media(max-width:600px){#classFilter{flex:1 1 100%}.toolbar select{min-width:0;flex:1 1 calc(50% - 6px)}}
+.pager{display:flex;justify-content:center;align-items:center;gap:14px;margin-top:28px;flex-wrap:wrap}.pager span{font-family:ui-monospace,Menlo,Consolas,monospace;color:var(--muted);font-size:.9rem}.pager .btn:disabled{opacity:.4;cursor:default}
+.pw-meter{height:6px;background:#dbe6f0;border-radius:3px;margin:8px 0 4px;overflow:hidden}.pw-meter div{height:100%;width:0;background:#b8433a;transition:width .2s,background .2s}.pw-hint{font-size:.8rem;color:var(--muted);margin:2px 0 0;min-height:1.2em}
+.products{grid-template-columns:repeat(4,1fr);gap:16px}
+@media(min-width:1280px){.wrap{width:min(1320px,calc(100% - 60px))}}
+@media(max-width:1100px){.products{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:850px){.products{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:600px){.products{grid-template-columns:1fr}}
+
+/* ===== Admin console ===== */
+.add:disabled{opacity:.55;cursor:not-allowed;background:#7b909b}
+.adm{position:fixed;inset:0;z-index:80;background:#eef3f9;display:none;flex-direction:column;overflow:hidden}
+.adm.show{display:flex}
+.adm-top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding:12px 22px;background:#fff;border-bottom:1px solid var(--gold)}
+.adm-brand{display:flex;gap:14px;align-items:center}.adm-brand small{display:block;color:var(--muted);font:.68rem ui-monospace,Menlo,monospace;letter-spacing:.18em}
+.adm-top-r{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.adm-top-r span{color:var(--muted);font-size:.85rem}
+.adm-tabs{display:flex;gap:6px;padding:10px 22px 0;background:#fff;border-bottom:1px solid var(--line);overflow-x:auto}
+.adm-tabs button{border:0;background:transparent;padding:11px 18px;font-weight:750;color:var(--muted);border-bottom:3px solid transparent;white-space:nowrap}
+.adm-tabs button.on{color:var(--gold2);border-bottom-color:var(--gold)}
+.adm-body{flex:1;overflow:auto;padding:22px;width:100%;max-width:1240px;margin:0 auto}
+.adm h2{font-size:1.7rem;margin:0 0 16px}
+.adm-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:22px}
+.adm-card{background:#fff;border:1px solid var(--line);padding:16px}.adm-card span{display:block;color:var(--muted);font:.7rem ui-monospace,Menlo,monospace;letter-spacing:.12em;text-transform:uppercase}
+.adm-card strong{display:block;font-size:1.6rem;color:var(--gold2);margin-top:4px}
+.adm-cols{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.adm-box{background:#fff;border:1px solid var(--line);padding:16px;margin-bottom:16px}.adm-box h3{margin:0 0 10px;font-size:1.1rem}
+.adm-row{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-top:1px solid #dbe6f0;font-size:.9rem}.adm-row:first-of-type{border-top:0}.adm-row small{color:var(--muted)}
+.adm-bar{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px}.adm-bar input,.adm-bar select{padding:11px 13px;border:1px solid var(--line);border-radius:4px;background:#fff;flex:1;min-width:180px}.adm-bar select{flex:0 0 auto}
+.adm-order{background:#fff;border:1px solid var(--line);margin-bottom:12px;padding:14px 16px}
+.adm-oh{display:grid;grid-template-columns:1.2fr 1.4fr auto auto;gap:14px;align-items:center}
+.adm-oh small{display:block;color:var(--muted)}.adm-tot{font-weight:800;color:var(--gold2)}
+.adm-oh select{padding:8px 10px;border:1px solid var(--line);border-radius:4px;font-weight:700}
+.st-Pending{background:#fff3d6}.st-Processing{background:#dfeeff}.st-Shipped{background:#e4e0ff}.st-Delivered{background:#d9f2e3}.st-Cancelled{background:#fadcd9}
+.adm-ol{border-top:1px dashed var(--line);margin-top:10px;padding-top:8px;font-size:.88rem;color:#35516b}.adm-ol div{display:flex;justify-content:space-between;gap:10px;padding:2px 0}
+.adm-ship{margin-top:6px;font-size:.82rem;color:var(--muted)}
+.adm-tbl{width:100%;border-collapse:collapse;background:#fff;border:1px solid var(--line);font-size:.9rem}
+.adm-tbl th{text-align:left;font:.7rem ui-monospace,Menlo,monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);padding:10px 12px;background:#f3f7fb;border-bottom:1px solid var(--line)}
+.adm-tbl td{padding:10px 12px;border-bottom:1px solid #dbe6f0;vertical-align:middle}
+.adm-tbl .act{white-space:nowrap;text-align:right}.adm-tbl .btn{padding:6px 10px;font-size:.8rem}
+.adm-tbl .low{color:var(--danger);font-weight:800}
+.adm-tblwrap{overflow-x:auto}
+.btn.danger{color:var(--danger);border-color:#e3b9b4}
+.adm-more{text-align:center;margin:16px 0}
+#adminModalCard .row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:800px){.adm-cols{grid-template-columns:1fr}.adm-oh{grid-template-columns:1fr 1fr}.adm-body{padding:14px}}
+
+.g-btn{width:100%;display:flex;align-items:center;justify-content:center;gap:10px;padding:13px;border:1px solid var(--line);border-radius:8px;background:#fff;font-weight:750;margin-top:14px}
+.g-btn:hover{border-color:var(--gold);background:#f6faff}
+.g-or{display:flex;align-items:center;gap:10px;color:var(--muted);font-size:.8rem;margin-top:16px}.g-or:before,.g-or:after{content:"";flex:1;height:1px;background:var(--line)}
+</style>
+</head>
+<body>
+<a class="skip" href="#catalog">Skip to the collection</a>
+<header>
+  <div class="wrap nav">
+    <a class="brand" href="#home"><span class="brand-mark"><span>⚓</span></span><span>NAVAL <b style="color:var(--gold2)">ARSENAL</b></span></a>
+    <nav class="navlinks" id="navlinks"><a href="#catalog">Ship Catalog</a><a href="#catalog">Categories</a><a href="#fleet">Fleet Registry</a><a href="#about">About</a><a href="#help">Help</a><a href="#contact">Contact</a></nav>
+    <div class="nav-actions">
+      <button class="btn" onclick="document.getElementById('catalog').scrollIntoView({behavior:'smooth'})">Explore models</button>
+      <button class="btn" id="accountBtn" onclick="openAuth()">Sign in</button>
+      <button class="btn" onclick="toggleCart(true)">Cart <span class="cart-count" id="cartCount">0</span></button>
+      <button class="btn menu-toggle" onclick="document.getElementById('navlinks').classList.toggle('show')" aria-label="Open menu">☰</button>
+    </div>
+  </div>
+</header>
+
+<main id="home">
+<section class="hero">
+ <div class="wrap hero-inner">
+  <div>
+   <div class="eyebrow">A collector's fleet • 1939–1945</div>
+   <h1>History, <em>cast</em><br>in miniature.</h1>
+   <p>Explore the ships that shaped the Second World War. Discover detailed collectible models inspired by legendary battleships, carriers, cruisers, destroyers and submarines.</p>
+   <div class="hero-cta"><a class="btn gold" href="#catalog">Browse the collection →</a><a class="btn" href="#about">Our story</a></div>
+   <div class="hero-note">COLLECTIBLE DISPLAY MODELS · HISTORICAL REFERENCE · WORLDWIDE NAVAL HISTORY</div>
+  </div>
+  <div class="hero-art" aria-label="Decorative battleship illustration">
+   <div class="sea-disc">
+    <svg class="ship-art" viewBox="0 0 600 330" role="img" aria-label="Stylized battleship silhouette">
+     <defs><linearGradient id="hull" x2="0" y2="1"><stop stop-color="#3a3d37"/><stop offset="1" stop-color="#7c8f9b"/></linearGradient></defs>
+     <path d="M55 211 L535 211 L482 269 L127 269 L75 237Z" fill="url(#hull)" stroke="#1d4873" stroke-width="3"/>
+     <path d="M104 207 L488 207 L455 224 L119 224Z" fill="#a6bccb"/>
+     <path d="M190 202 L198 145 L235 145 L239 202 M265 202 L270 112 L308 112 L313 202 M346 202 L353 145 L389 145 L393 202" fill="#566261" stroke="#1a4168" stroke-width="3"/>
+     <path d="M210 145 L210 105 L224 105 L224 145 M284 112 L284 66 L296 66 L296 112 M365 145 L365 105 L378 105 L378 145" fill="#768890" stroke="#1a4168" stroke-width="3"/>
+     <path d="M166 194 L166 177 L215 177 L215 194 M255 194 L255 174 L305 174 L305 194 M385 194 L385 177 L434 177 L434 194" fill="#2967a5" stroke="#1d4873" stroke-width="2"/>
+     <path d="M0 285 Q80 270 160 285 T320 285 T480 285 T640 285" fill="none" stroke="#4a6675" stroke-width="3" opacity=".7"/>
+     <path d="M30 301 Q110 286 190 301 T350 301 T510 301" fill="none" stroke="#4a6675" stroke-width="2" opacity=".4"/>
+    </svg>
+   </div>
+   <div class="art-label">FLEET COLLECTION / VOL. 01</div>
+  </div>
+ </div>
+</section>
+
+<div class="stats">
+ <div class="stat"><strong>1939–45</strong><span>Historical period</span></div>
+ <div class="stat"><strong>350</strong><span>Registry vessels</span></div>
+ <div class="stat"><strong>1:700</strong><span>Featured scale</span></div>
+ <div class="stat"><strong>7</strong><span>Navies covered</span></div>
+</div>
+
+
+
+<section class="section" id="catalog" style="padding-top:25px">
+ <div class="wrap">
+  <div class="section-head"><div><div class="eyebrow">The collection</div><h2>Ship models</h2></div><p>Illustrative model listings with sample prices. Search, or filter by class and country.</p></div>
+  <div class="toolbar">
+   <div class="search"><input id="searchInput" type="search" placeholder="Search ships, classes, or countries..." aria-label="Search ship models"></div>
+   <select id="classFilter" aria-label="Filter by class"></select>
+   <select id="countryFilter" aria-label="Filter by country"><option value="All">All countries</option><option>United States</option><option>Japan</option><option>Germany</option><option>United Kingdom</option><option>France</option><option>Italy</option><option>Soviet Union</option></select>
+   <select id="sortFilter" aria-label="Sort products"><option value="featured">Featured</option><option value="low">Price: low to high</option><option value="high">Price: high to low</option><option value="name">Name: A–Z</option></select>
+   <span class="result-count" id="resultCount">Showing 14 models</span>
+  </div>
+  <div class="products" id="productGrid"></div>
+  <div class="pager" id="pager" role="navigation" aria-label="Pages"></div>
+ </div>
+</section>
+
+
+<section class="section" id="fleet" style="background:#dde9f5;border-top:1px solid var(--line)">
+ <div class="wrap">
+  <div class="section-head"><div><div class="eyebrow">Historical reference</div><h2>Fleet registry</h2></div><p>Fifty notable ships and submarines for each of seven navies. Pick a navy or search all 350 vessels by name, class or event.</p></div>
+  <p class="fleet-note">Compiled from general knowledge, then reviewed and corrected against published sources where doubtful. Short class-only notes mark lesser vessels. Please verify important dates and claims.</p>
+  <div class="toolbar"><div class="search"><input id="fleetSearch" type="search" placeholder="Search all 350 vessels, e.g. Narvik, Type XXI, Hood..." aria-label="Search the fleet registry"></div></div>
+  <div class="fleet-tabs" id="fleetTabs" role="group" aria-label="Choose a navy"></div>
+  <div class="fleet-meta"><h3 id="fleetTitle"></h3><span id="fleetCount"></span></div>
+  <div id="fleetList"></div>
+ </div>
+</section>
+
+<section class="section history" id="about">
+ <div class="wrap history-grid">
+  <div><div class="eyebrow">Beyond the model</div><h2>Preserving naval history.</h2><p style="color:var(--muted)">Naval Arsenal is a concept storefront for collectors and history enthusiasts. Each model is presented alongside historical context, vessel classification, and key facts to make browsing informative as well as enjoyable.</p></div>
+  <div class="history-card"><h3>A note on historical accuracy</h3><p>Not every proposed ship type belongs to the 1939–1945 period. Nuclear submarines entered service after World War II, so they are shown as a clearly marked post-war addendum rather than a WWII vessel category. Some designs listed in naval histories were proposed or planned but never completed.</p></div>
+ </div>
+</section>
+
+<section class="section faq" id="help">
+ <div class="wrap">
+  <div class="section-head"><div><div class="eyebrow">Help and support</div><h2>Common questions</h2></div><p>Quick answers about the models, the registry and your cart. Can't find yours? <a href="#contact">Send us a message</a>.</p></div>
+  <details><summary>Can I really buy these models?</summary><p>Not yet. Naval Arsenal is a concept storefront. Prices, stock and checkout are illustrative, and no payment is taken.</p></details>
+  <details><summary>How do I find a specific ship?</summary><p>For models, use the search box and filters in <a href="#catalog">the collection</a>. For history, use the <a href="#fleet">fleet registry</a> to search all 350 vessels at once.</p></details>
+  <details><summary>Where do the registry entries come from?</summary><p>They were compiled from general knowledge, then reviewed; doubtful entries were checked against published sources and corrected. Mistakes can still remain, so please verify important facts before citing them.</p></details>
+  <details><summary>Is every registry ship available as a model?</summary><p>Yes. Every vessel in the fleet registry has a model listing in the shop, so you can search both with the same ship names. Use the page buttons at the bottom of the collection to browse the rest.</p></details>
+  <details><summary>Does the cart save my items?</summary><p>Yes, if you create an account. Signed-in carts and order history are saved in this browser and come back when you sign in again. Without an account the cart clears when you reload.</p></details>
+ </div>
+</section>
+<section class="section" id="contact" style="padding-top:25px">
+ <div class="wrap">
+  <div class="section-head"><div><div class="eyebrow">Contact</div><h2>Get in touch</h2></div><p>Questions, corrections to the registry, or suggestions for new models.</p></div>
+  <div class="contact-grid">
+   <div class="contact-card"><h3 style="font:1.4rem Georgia,serif;margin:0">Naval Arsenal</h3>
+    <dl><dt>Email</dt><dd><a href="mailto:navyarsenalbusiness@gmail.com">navyarsenalbusiness@gmail.com</a></dd></dl>
+    <p style="color:var(--muted);font-size:.85rem;margin-top:18px">Questions, corrections to the ship registry, or ideas for new models are all welcome.</p></div>
+   <form class="contact-form" id="contactForm">
+    <label>Your name<input name="name" required autocomplete="name" maxlength="80"></label>
+    <label>Your email<input name="email" type="email" required autocomplete="email" maxlength="120"></label>
+    <label>Message<textarea name="msg" rows="5" required maxlength="1000"></textarea></label>
+    <button class="btn gold" type="submit">Send message</button>
+    <p class="form-status" id="formStatus" role="status"></p>
+   </form>
+  </div>
+ </div>
+</section>
+
+<section class="section faq" id="privacy" style="padding-top:25px">
+ <div class="wrap">
+  <div class="section-head"><div><div class="eyebrow">Terms and privacy</div><h2>Terms and Privacy Notice</h2></div><p>Plain-language rules for this demo site. Last updated December 5, 2026.</p></div>
+  <details open><summary>This is a demo store</summary><p>No real orders, payments or shipping happen here. Prices and stock are illustrative, and an "order" is only a saved record in your browser.</p></details>
+  <details><summary>What is stored if I create an account</summary><p>Your name, email, optional phone and address, cart and order history are saved in your own browser on this device. They are not sent to any server and other visitors cannot see them. Clearing your browser data, or using a private window, can erase them.</p></details>
+  <details><summary>Passwords</summary><p>Passwords are scrambled with a salted one-way hash before they are saved, so the original is not stored. This is still a demo login, not bank-grade security. Please do not reuse a password from another site.</p></details>
+  <details><summary>Contact form</summary><p>The contact form does not send or store anything by itself. It prepares an email in your email app, and nothing is sent until you press send there. Your message then goes only to us.</p></details>
+  <details><summary>Accuracy of ship information</summary><p>Registry entries were compiled from general knowledge, then reviewed, and doubtful ones were checked against published sources. Mistakes can remain, so please verify important facts. Ship drawings are stylized and not to scale.</p></details>
+  <details><summary>No affiliation</summary><p>This site is not affiliated with any navy, shipbuilder or model maker. Ship names are used for historical reference only.</p></details>
+  <details><summary>Agreeing and leaving</summary><p>Creating an account means you agree to this notice. You can stop at any time by signing out. Clearing your browser data deletes your saved account details from this device.</p></details>
+ </div>
+</section>
+<section class="section" style="padding-top:45px;padding-bottom:45px">
+ <div class="wrap notice"><strong>Collector model notice:</strong> This is a front-end demonstration. Product names, sample prices, stock status, and checkout are illustrative and do not represent live inventory or an actual seller. Models are display collectibles, not operational vessels or equipment.</div>
+</section>
+</main>
+
+<footer><div class="wrap footer-inner"><div>⚓ <strong>NAVAL ARSENAL</strong> <span style="color:var(--gold)">/ WWII COLLECTION</span></div><nav class="footer-links" aria-label="Footer"><a href="#fleet">Fleet registry</a><a href="#help">Help</a><a href="#contact">Contact</a><a href="#privacy">Terms &amp; Privacy</a><a href="#home">Back to top</a></nav><div>© 2026 Naval Arsenal</div></div></footer>
+
+<div class="overlay" id="overlay" onclick="toggleCart(false)"></div>
+<aside class="cart-panel" id="cartPanel" aria-label="Shopping cart">
+ <div class="cart-head"><h3>Your collection</h3><button class="close" onclick="toggleCart(false)">✕</button></div>
+ <div class="cart-items" id="cartItems"></div>
+ <div class="cart-bottom"><div class="total"><span>Estimated total</span><span id="cartTotal">₱0.00</span></div><button class="btn gold" onclick="checkout()">Proceed to checkout</button><p style="color:var(--muted);font-size:.72rem;margin:12px 0 0">Demo only — checkout and payment are not connected.</p></div>
+</aside>
+<div class="modal" id="authModal" onclick="if(event.target===this)closeAuth()"><div class="modal-card auth-card" id="authCard"></div></div>
+<div class="modal" id="modal" onclick="if(event.target===this)closeModal()">
+ <div class="modal-card"><button class="close" style="float:right" onclick="closeModal()">✕</button><div class="eyebrow">Demonstration checkout</div><h3>Thanks for exploring Naval Arsenal.</h3><p id="modalMsg">This prototype has no payment processing or real inventory. Your cart is a local demonstration only.</p><button class="btn gold" onclick="closeModal();toggleCart(false)">Continue browsing</button></div>
+</div>
+
+<div class="adm" id="adminPanel" role="dialog" aria-label="Admin console">
+ <div class="adm-top"><div class="adm-brand"><span class="brand-mark"><span>⚓</span></span><div><strong>NAVAL ARSENAL</strong><small>ADMIN CONSOLE</small></div></div>
+  <div class="adm-top-r"><span id="admWho"></span><button class="btn" onclick="closeAdmin()">View storefront</button><button class="btn" onclick="admOut()">Sign out</button></div></div>
+ <div class="adm-tabs" id="adminTabs"></div>
+ <div class="adm-body" id="adminBody"></div>
+</div>
+<div class="modal" id="adminModal" style="z-index:90" onclick="if(event.target===this)admCloseModal()"><div class="modal-card auth-card" id="adminModalCard"></div></div>
+<script type="application/json" id="fleetData">[{"country":"Germany","navy":"Kriegsmarine","cats":[{"name":"Capital ships and carrier","ships":[[1,"Bismarck","Sank HMS Hood; sunk May 1941"],[2,"Tirpitz","Bismarck's sister; sunk near Tromsø, Nov 1944"],[3,"Scharnhorst","Sunk off North Cape, Dec 1943"],[4,"Gneisenau","Sank HMS Glorious; scuttled as a blockship at Gotenhafen, 1945"],[5,"Admiral Graf Spee","Scuttled off Montevideo, Dec 1939"]]},{"name":"Cruisers","ships":[[6,"Admiral Hipper","Heavy cruiser; Norway and Barents Sea"],[7,"Blücher","Sunk in Oslofjord, Apr 1940"],[8,"Prinz Eugen","Bismarck's consort; survived the war"],[9,"Emden","Light cruiser"],[10,"Königsberg","Sunk at Bergen by Skua dive bombers, 1940"]]},{"name":"Raiders and support ships","ships":[[11,"Atlantis","Auxiliary cruiser; 622 days at sea"],[12,"Pinguin","Auxiliary cruiser; sunk by HMS Cornwall, 1941"],[13,"Kormoran","Sank HMAS Sydney, 1941"],[14,"Komet","Sailed via the Soviet Arctic route"],[15,"Orion","Auxiliary cruiser"]]},{"name":"Liners and transports","ships":[[16,"Wilhelm Gustloff","Sunk by S-13, Jan 1945; thousands dead"],[17,"General von Steuben","Sunk by S-13, 1945"]]},{"name":"Destroyers","ships":[[18,"Z1 Leberecht Maass","Sunk by friendly bombs, Feb 1940"],[19,"Georg Thiele","Narvik, April 1940"],[20,"Bernd von Arnim","Narvik, April 1940"],[21,"Wolfgang Zenker","Narvik, April 1940"],[22,"Erich Giese","Narvik, April 1940"],[23,"Wilhelm Heidkamp","Narvik, April 1940"],[24,"Hans Lüdemann","Narvik, April 1940"],[25,"Hermann Künne","Narvik, April 1940"],[26,"Anton Schmitt","Narvik, April 1940"],[27,"Diether von Roeder","Narvik, April 1940"]]},{"name":"Torpedo boats","ships":[[28,"Möwe","Lead ship of her class"],[29,"Falke","Channel Dash escort, 1942"],[30,"Jaguar","Channel Dash escort; sunk at Le Havre, 1944"],[31,"Iltis","Channel Dash escort; sunk May 1942"],[32,"Seeadler","Channel Dash escort; sunk May 1942"]]},{"name":"U-boats","ships":[[33,"U-47","Prien; sank Royal Oak at Scapa Flow"],[34,"U-30","Sank the liner Athenia, Sept 1939"],[35,"U-29","Sank HMS Courageous"],[36,"U-99","Kretschmer, a top ace"],[37,"U-100","Schepke"],[38,"U-110","Enigma material captured, May 1941"],[39,"U-570","Captured; became HMS Graph"],[40,"U-505","Captured 1944; now in Chicago"],[41,"U-331","Sank HMS Barham"],[42,"U-81","Sank HMS Ark Royal"],[43,"U-73","Sank HMS Eagle during Pedestal"],[44,"U-557","Sank HMS Galatea; lost in a collision"],[45,"U-96","The \"Das Boot\" boat"],[46,"U-123","Hardegen's Operation Drumbeat"],[47,"U-48","Most successful boat of the war by ships sunk"],[48,"U-124","Mohr's command"],[49,"U-156","Laconia incident"],[50,"U-515","Henke's boat"]]}]},{"country":"Italy","navy":"Regia Marina","cats":[{"name":"Battleships","ships":[[1,"Littorio","Lead ship of her class; renamed Italia 1943"],[2,"Vittorio Veneto","Torpedoed at Matapan; survived"],[3,"Roma","Sunk by Fritz X guided bombs, Sept 1943"],[4,"Impero","Never completed"]]},{"name":"Aircraft carriers","ships":[[5,"Aquila","Liner conversion; never completed"]]},{"name":"Heavy cruisers","ships":[[6,"Zara","Sunk at Matapan, Mar 1941"],[7,"Pola","Sunk at Matapan"],[8,"Fiume","Sunk at Matapan"]]},{"name":"Light cruisers","ships":[[9,"Bartolomeo Colleoni","Sunk by HMAS Sydney at Cape Spada, 1940"],[10,"Giovanni delle Bande Nere","Sunk by HMS Urge, 1942"],[11,"Alberto di Giussano","Sunk at Cape Bon, Dec 1941"],[12,"Alberico da Barbiano","Sunk at Cape Bon, Dec 1941"],[13,"Luigi Cadorna","Survived the war"],[14,"Armando Diaz","Sunk by HMS Upright, Feb 1941"]]},{"name":"Destroyers","ships":[[15,"Vittorio Alfieri","Soldati class; sunk at Matapan"],[16,"Giosuè Carducci","Soldati class; sunk at Matapan"],[17,"Vincenzo Gioberti","Soldati class"],[18,"Alfredo Oriani","Soldati class; survived Matapan"],[19,"Lanciere","Soldati class"],[20,"Fulmine","Folgore class; sunk by Force K, Nov 1941"],[21,"Baleno","Folgore class; lost in the Tarigo convoy action, Apr 1941"],[22,"Lampo","Folgore class; damaged in the Tarigo convoy action, sunk 1943"],[23,"Folgore","Lead ship of her class; sunk Dec 1942"],[24,"Maestrale","Maestrale class"],[25,"Libeccio","Maestrale class"],[26,"Scirocco","Maestrale class"],[27,"Grecale","Maestrale class"],[28,"Nicoloso da Recco","Navigatori class"],[29,"Antonio Pigafetta","Navigatori class"]]},{"name":"Torpedo boats","ships":[[30,"Circe","Credited with sinking several British submarines"],[31,"Clio","Spica class"],[32,"Pegaso","Credited with sinking HMS Upholder"],[33,"Orsa","Orsa class"],[34,"Lupo","Fought the Crete convoy action, 1941"]]},{"name":"Submarines","ships":[[35,"Enrico Toti","Sank HMS Triad, 1940"],[36,"Scirè","Carried human-torpedo teams; lost 1942"],[37,"Pietro Micca","Sunk 1943"],[38,"Leonardo da Vinci","Top-scoring Italian submarine"],[39,"Comandante Cappellini","Atlantic boat; later a German/Japanese transfer"],[40,"Enrico Tazzoli","Atlantic boat"],[41,"Barbarigo","Atlantic boat"],[42,"Archimede","Atlantic and South Atlantic patrols"],[43,"Luigi Torelli","Atlantic boat"],[44,"Alpino Bagnolini","Atlantic boat"],[45,"Ammiraglio Cagni","Long-range boat"],[46,"Galileo Galilei","Captured by HMS Moonstone, 1940"],[47,"Evangelista Torricelli","Sunk in the Red Sea, 1940"]]},{"name":"Special-purpose and merchant ships","ships":[[48,"Olterra","Tanker used as a covert frogman base at Gibraltar"],[49,"Conte Rosso","Troopship sunk by HMS Upholder, 1941"],[50,"Neptunia","Liner/troopship sunk Sept 1941"]]}]},{"country":"Soviet Union","navy":"Red Navy","cats":[{"name":"Battleships","ships":[[1,"Marat","Ex-Petropavlovsk; sunk at Kronstadt by Stukas, Sept 1941"],[2,"Oktyabrskaya Revolyutsiya","Gangut class; shelled besiegers of Leningrad"]]},{"name":"Cruisers","ships":[[3,"Kirov","Lead ship of her class; Leningrad"],[4,"Maxim Gorky","Kirov class"],[5,"Molotov","Kirov class; Black Sea"],[6,"Voroshilov","Kirov class"],[7,"Kaganovich","Kirov class"],[8,"Kalinin","Kirov class"],[9,"Krasny Krym","Black Sea cruiser"]]},{"name":"Destroyers and leaders","ships":[[10,"Leningrad","Leader class"],[11,"Minsk","Leader class"],[12,"Kharkov","Leader class"],[13,"Moskva","Leader; sunk off Constanța, 1941"],[14,"Tashkent","Leader; sunk 1942 after the Sevastopol runs"],[15,"Baku","Leader class"],[16,"Gnevny","Project 7 destroyer"],[17,"Gordy","Project 7 destroyer"],[18,"Grozny","Project 7 destroyer"],[19,"Gromky","Project 7 destroyer"],[20,"Storozhevoy","Project 7/7U destroyer"],[21,"Stremitelny","Project 7 destroyer"]]},{"name":"Submarines","ships":[[22,"S-13","Marinesko; sank Wilhelm Gustloff and General von Steuben"],[23,"L-3","Sank Goya, 1945"],[24,"S-56","Vladivostok to the Arctic via the Panama Canal, 1942-43"],[25,"K-21","Attacked Tirpitz in 1942"],[26,"K-3","Early K-class cruiser submarine"],[27,"K-22","K-class"],[28,"K-23","K-class"],[29,"K-52","K-class"],[30,"M-172","Northern Fleet Malyutka boat"],[31,"M-171","Malyutka boat"],[32,"M-174","Malyutka boat"],[33,"M-35","Malyutka boat"],[34,"D-3","Krasnogvardeyets; Northern Fleet"],[35,"D-4","Dekabrist class"],[36,"D-5","Dekabrist class"],[37,"S-4","S-class"],[38,"S-7","S-class"],[39,"S-9","S-class"],[40,"S-101","S-class"],[41,"S-102","S-class"],[42,"Shch-303","Baltic Shchuka"],[43,"Shch-307","Baltic Shchuka"],[44,"Shch-309","Baltic Shchuka"],[45,"Shch-310","Baltic Shchuka"],[46,"Shch-317","Baltic Shchuka"]]},{"name":"Icebreakers, transports and river forces","ships":[[47,"Aleksandr Sibiryakov","Icebreaking steamer; sunk by Admiral Scheer, 1942"],[48,"Krasin","Icebreaker"],[49,"Lenin (icebreaker)","Icebreaker"],[50,"Iosif Stalin","Icebreaker"]]}]},{"country":"Britain","navy":"Royal Navy","cats":[{"name":"Battleships and battlecruisers","ships":[[1,"Hood","Sunk by Bismarck, May 1941"],[2,"Prince of Wales","Fought Bismarck; sunk by Japanese aircraft, Dec 1941"],[3,"Repulse","Sunk alongside Prince of Wales"],[4,"King George V","Led the Bismarck action"],[5,"Duke of York","Sank Scharnhorst, Dec 1943"],[6,"Rodney","Bismarck, then D-Day bombardment"],[7,"Nelson","Malta convoys, Salerno, D-Day"]]},{"name":"Aircraft carriers","ships":[[8,"Ark Royal","Bismarck strike; sunk Nov 1941"],[9,"Courageous","Sunk by U-29, Sept 1939"],[10,"Glorious","Sunk by Scharnhorst and Gneisenau, 1940"],[11,"Eagle","Sunk during Operation Pedestal"],[12,"Illustrious","Taranto raid"],[13,"Formidable","Matapan"]]},{"name":"Cruisers","ships":[[14,"Belfast","Scharnhorst, D-Day; now a museum in London"],[15,"Sheffield","Bismarck, Scharnhorst"],[16,"Norfolk","Shadowed Bismarck and Scharnhorst"],[17,"Dorsetshire","Torpedoed Bismarck; sunk 1942"],[18,"Cornwall","Sunk with Dorsetshire off Ceylon"],[19,"Exeter","River Plate; sunk 1942"],[20,"Ajax","River Plate"],[21,"Achilles","River Plate (NZ Division)"]]},{"name":"Armed merchant cruisers","ships":[[22,"Jervis Bay","Captain Fegen's last stand, Nov 1940"]]},{"name":"Destroyers","ships":[[23,"Cossack","Altmark incident"],[24,"Glowworm","Rammed Admiral Hipper"],[25,"Hardy","Narvik; Captain Warburton-Lee VC"],[26,"Kelly","Mountbatten's ship; sunk off Crete"],[27,"Campbeltown","Rammed the St Nazaire dock"],[28,"Jervis","Mediterranean veteran"],[29,"Onslow","Barents Sea"],[30,"Achates","Lost at Barents Sea"],[31,"Walker","Sank U-99 (Kretschmer)"]]},{"name":"Escorts","ships":[[32,"Stork","Atlantic anti-submarine sloop"],[33,"Starling","Captain Walker's flagship"],[34,"Wild Goose","Walker's Support Group"],[35,"Woodpecker","U-boat killer; sunk 1944"],[36,"Kite","Sunk by U-344, 1944"]]},{"name":"Monitors and minelayers","ships":[[37,"Roberts","D-Day bombardment"],[38,"Erebus","Monitor; Normandy"]]},{"name":"Submarines","ships":[[39,"Upholder","Wanklyn VC; lost 1942"],[40,"Upright","Sank Italian cruiser Armando Diaz"],[41,"Unbeaten","Sank U-374"],[42,"Venturer","First sub to sink another while both submerged (U-864)"],[43,"Thetis","Sank in 1939 trials; salvaged as Thunderbolt"],[44,"Seraph","Operation Mincemeat; Mark Clark landing"],[45,"Storm","Far East raider"],[46,"Tally-Ho","Sank cruiser Kuma"],[47,"Trenchant","Sank cruiser Ashigara"],[48,"Olympus","Lost off Malta, 1942"],[49,"Salmon","Sank U-36"],[50,"Seal","Only RN sub captured by Germany"]]}]},{"country":"France","navy":"Marine nationale and Free French","cats":[{"name":"Battleships","ships":[[1,"Richelieu","Fled to Dakar; later Free French service"],[2,"Jean Bart","Unfinished at 1940; damaged at Casablanca, Nov 1942"],[3,"Strasbourg","Escaped Mers-el-Kébir; scuttled at Toulon, 1942"],[4,"Dunkerque","Lead battlecruiser; hit at Mers-el-Kébir, 1940"],[5,"Bretagne","Destroyed at Mers-el-Kébir, July 1940"]]},{"name":"Carrier and seaplane tender","ships":[[6,"Béarn","Aircraft carrier"]]},{"name":"Cruisers","ships":[[7,"Algérie","Heavy cruiser; scuttled at Toulon, 1942"],[8,"Suffren","Heavy cruiser; interned at Alexandria, rejoined the Allies in 1943"],[9,"Colbert","Heavy cruiser; scuttled at Toulon"],[10,"Foch","Heavy cruiser; scuttled at Toulon"],[11,"Dupleix","Heavy cruiser; scuttled at Toulon"],[12,"Tourville","Heavy cruiser; Force X at Alexandria, rejoined the Allies in 1943"],[13,"Duquesne","Heavy cruiser; flagship of Force X at Alexandria"],[14,"Duguay-Trouin","Light cruiser; Force X at Alexandria, rejoined the Allies in 1943"],[15,"Lamotte-Picquet","Light cruiser; sunk off Indochina, 1945"],[16,"Primauguet","Sunk at Casablanca, Nov 1942"]]},{"name":"Large destroyers (contre-torpilleurs)","ships":[[17,"Le Terrible","Fastest destroyer of her era"],[18,"Le Fantasque","Fantasque class"],[19,"L'Audacieux","Fantasque class"],[20,"Le Malin","Fantasque class"],[21,"Le Triomphant","Fantasque class"],[22,"L'Indomptable","Fantasque class"],[23,"Vauban","Guépard class; scuttled at Toulon, Nov 1942"],[24,"Lion","Guépard class; scuttled at Toulon, Nov 1942"],[25,"Guépard","Guépard class"],[26,"Valmy","Guépard class"],[27,"Verdun","Guépard class"],[28,"Vauquelin","Lead ship of the Vauquelin class"],[29,"Kersaint","Vauquelin class"]]},{"name":"Destroyers and torpedo boats","ships":[[30,"Bison","Guépard class; sunk off Namsos, May 1940"],[31,"Jaguar","Sunk off Dunkirk, 1940"],[32,"Léopard","Free French destroyer"],[33,"Orage","Bourrasque-class destroyer; sunk off Boulogne, May 1940"],[34,"Siroco","Sunk at Dunkirk, 1940"],[35,"Bourrasque","Sunk at Dunkirk, 1940"],[36,"Foudroyant","Sunk at Dunkirk, 1940"]]},{"name":"Escorts and sloops","ships":[[37,"Amiral Charner","Colonial sloop"],[38,"D'Entrecasteaux","Colonial sloop"],[39,"Dumont d'Urville","Colonial sloop"],[40,"La Grandière","Colonial sloop"],[41,"Savorgnan de Brazza","Colonial sloop"]]},{"name":"Submarines","ships":[[42,"Surcouf","Giant cruiser submarine; lost 1942"],[43,"Casabianca","Escaped Toulon; liberated Corsica, 1943"],[44,"Rubis","Minelaying submarine; Free French"],[45,"Minerve","Free French"],[46,"Junon","Free French"],[47,"Curie","Ex-HMS Vox"],[48,"Protée","Lost 1943"],[49,"Sfax","Torpedoed by U-37, 1940"],[50,"Le Glorieux","Submarine"]]}]},{"country":"United States","navy":"US Navy","cats":[{"name":"Battleships","ships":[[1,"Arizona","Destroyed at Pearl Harbor, Dec 1941"],[2,"Oklahoma","Capsized at Pearl Harbor"],[3,"West Virginia","Sunk and raised after Pearl Harbor"],[4,"California","Sunk and raised after Pearl Harbor"],[5,"Nevada","Beached at Pearl Harbor; later Normandy"],[6,"Pennsylvania","Damaged at Pearl Harbor; Surigao Strait"],[7,"Maryland","Pearl Harbor; Pacific bombardments"],[8,"Tennessee","Pearl Harbor; Pacific bombardments"],[9,"Utah","Target ship sunk at Pearl Harbor"],[10,"North Carolina","First modern US battleship of the war"],[11,"Missouri","Site of the Japanese surrender, Sept 1945"]]},{"name":"Aircraft carriers","ships":[[12,"Langley (CV-1)","First US carrier; sunk Feb 1942"],[13,"Lexington (CV-2)","Lost at Coral Sea, 1942"],[14,"Saratoga","Pacific veteran"],[15,"Ranger","Atlantic and Torch operations"],[16,"Yorktown (CV-5)","Coral Sea; sunk after Midway"],[17,"Enterprise","Most decorated US carrier of the war"],[18,"Wasp","Sunk by I-19, Sept 1942"],[19,"Hornet (CV-8)","Doolittle Raid; sunk Oct 1942"],[20,"Essex","Lead ship of the Essex class"],[21,"Yorktown (CV-10)","Essex class; museum ship"],[22,"Lexington (CV-16)","Essex class; \"Blue Ghost\""],[23,"Hornet (CV-12)","Essex class; museum ship"],[24,"Bunker Hill","Hit by kamikazes, May 1945"]]},{"name":"Cruisers","ships":[[25,"Indianapolis","Sunk by I-58, July 1945"],[26,"Houston","Sunk in Sunda Strait, Mar 1942"],[27,"Northampton","Sunk at Tassafaronga, Nov 1942"],[28,"Chicago","Sunk off Rennell Island, 1943"],[29,"Juneau","Sunk by I-26; Sullivan brothers lost"],[30,"Atlanta","Light cruiser; sunk Nov 1942"],[31,"San Francisco","Guadalcanal; Admiral Callaghan killed"],[32,"Astoria","Sunk at Savo Island, Aug 1942"],[33,"Quincy","Sunk at Savo Island"],[34,"Vincennes","Sunk at Savo Island"],[35,"New Orleans","Lost her bow at Tassafaronga; survived"]]},{"name":"Destroyers and destroyer escorts","ships":[[36,"Johnston","Sunk off Samar, Oct 1944"],[37,"Hoel","Sunk off Samar"],[38,"Samuel B. Roberts","Sunk off Samar"],[39,"Heermann","Samar; survived"],[40,"Kearny","Torpedoed by U-568, Oct 1941"],[41,"Reuben James","First US Navy ship sunk by hostile action in the war, Oct 1941"],[42,"Fletcher","Lead ship of the Fletcher class"]]},{"name":"Submarines","ships":[[43,"Wahoo","Morton's boat; lost 1943"],[44,"Tang","O'Kane; sunk by its own torpedo, 1944"],[45,"Archerfish","Sank the carrier Shinano"],[46,"Albacore","Sank the carrier Taihō"],[47,"Cavalla","Sank the carrier Shōkaku"],[48,"Flasher","Top tonnage sunk"],[49,"Rasher","High-scoring patrol boat"],[50,"Seawolf","Lost to friendly fire, Oct 1944"]]}]},{"country":"Japan","navy":"Imperial Japanese Navy","cats":[{"name":"Battleships","ships":[[1,"Yamato","Largest battleship ever built; sunk Apr 1945"],[2,"Musashi","Sunk in the Sibuyan Sea, Oct 1944"],[3,"Nagato","Survived; Bikini atomic tests"],[4,"Mutsu","Blew up in Hiroshima Bay, 1943"],[5,"Fusō","Sunk at Surigao Strait, Oct 1944"],[6,"Yamashiro","Sunk at Surigao Strait"]]},{"name":"Aircraft carriers","ships":[[7,"Akagi","Pearl Harbor; sunk at Midway"],[8,"Kaga","Pearl Harbor; sunk at Midway"],[9,"Sōryū","Pearl Harbor; sunk at Midway"],[10,"Hiryū","Sunk at Midway"],[11,"Shōkaku","Pearl Harbor; sunk June 1944"],[12,"Zuikaku","Last survivor of the Pearl Harbor carriers"],[13,"Taihō","Sunk by USS Albacore on her first sortie"],[14,"Shinano","Sunk by USS Archerfish on her maiden voyage"],[15,"Unryū","Sunk by USS Redfin, Dec 1944"],[16,"Amagi","Capsized at Kure, 1945"],[17,"Katsuragi","Survived the war"]]},{"name":"Cruisers","ships":[[18,"Takao","Takao class heavy cruiser"],[19,"Atago","Sunk by USS Darter, Oct 1944"],[20,"Maya","Sunk by USS Dace, Oct 1944"],[21,"Chōkai","Sunk off Samar"],[22,"Myōkō","Myōkō class heavy cruiser"],[23,"Haguro","Sunk by British destroyers, May 1945"],[24,"Nachi","Sunk Manila Bay, Nov 1944"],[25,"Ashigara","Sunk by HMS Trenchant, June 1945"],[26,"Kumano","Sunk Dec 1944"],[27,"Suzuya","Sunk off Samar"],[28,"Mogami","Lead ship of her class"],[29,"Mikuma","Sunk at Midway"],[30,"Ōyodo","Fleet flagship cruiser"]]},{"name":"Destroyers","ships":[[31,"Yukikaze","The \"unsinkable\" destroyer; survived the war"],[32,"Shigure","Survived many battles; sunk Jan 1945"],[33,"Amatsukaze","Survivor of many actions"],[34,"Hamakaze","Sunk with Yamato"],[35,"Isokaze","Sunk with Yamato"],[36,"Shimakaze","Fast destroyer with torpedo armament"],[37,"Fubuki","Lead ship of her class"],[38,"Hatsuyuki","Fubuki class"],[39,"Akizuki","Lead air-defence destroyer"],[40,"Teruzuki","Akizuki class"],[41,"Suzutsuki","Akizuki class"],[42,"Harusame","Shiratsuyu class"],[43,"Yūdachi","Shiratsuyu class; sunk Nov 1942"]]},{"name":"Submarines","ships":[[44,"I-400","Sen Toku aircraft-carrying submarine"],[45,"I-401","Sen Toku aircraft-carrying submarine"],[46,"I-19","Sank USS Wasp, 1942"],[47,"I-26","Sank USS Juneau, 1942"],[48,"I-168","Sank USS Yorktown after Midway"],[49,"I-58","Sank USS Indianapolis, 1945"],[50,"I-175","Sank USS Liscome Bay"]]}]}]</script>
+<script>
+const products = [
+ {id:1,name:"Yamato",class:"Super Heavy Battleship",country:"Japan",year:"1941",scale:"1:700",price:4290,desc:"A famous Japanese battleship and one of the largest ever completed.",tags:["460 mm guns","Pacific"],shape:"bb"},
+ {id:2,name:"USS Missouri (BB-63)",class:"Battleship",country:"United States",year:"1944",scale:"1:700",price:3890,desc:"An Iowa-class battleship remembered for its long service and historic role.",tags:["Iowa class","Pacific"],shape:"bb"},
+ {id:3,name:"Bismarck",class:"Battleship",country:"Germany",year:"1940",scale:"1:700",price:3650,desc:"The lead ship of Germany's Bismarck-class battleships.",tags:["Bismarck class","Atlantic"],shape:"bb"},
+ {id:4,name:"HMS Hood",class:"Battlecruiser",country:"United Kingdom",year:"1920",scale:"1:700",price:3290,desc:"A famous Royal Navy battlecruiser that served during the early war years.",tags:["Admiral class","Atlantic"],shape:"bc"},
+ {id:5,name:"Admiral Hipper",class:"Heavy Cruiser",country:"Germany",year:"1939",scale:"1:700",price:2490,desc:"Lead ship of a German class of heavy cruisers.",tags:["Hipper class","Atlantic"],shape:"cr"},
+ {id:6,name:"USS Indianapolis (CA-35)",class:"Heavy Cruiser",country:"United States",year:"1932",scale:"1:700",price:2390,desc:"A Portland-class heavy cruiser that served in the Pacific.",tags:["Portland class","Pacific"],shape:"cr"},
+ {id:7,name:"USS Cleveland (CL-55)",class:"Light Cruiser",country:"United States",year:"1942",scale:"1:700",price:2190,desc:"Lead ship of a prolific class of American light cruisers.",tags:["Cleveland class","Pacific"],shape:"cr"},
+ {id:8,name:"IJN Ōyodo",class:"Light Cruiser",country:"Japan",year:"1943",scale:"1:700",price:2250,desc:"A distinctive Japanese light cruiser, designed as a flagship for scouting submarines and later used as a fleet flagship.",tags:["Japanese Navy","Pacific"],shape:"cr"},
+ {id:9,name:"IJN Kitakami",class:"Torpedo Cruiser",country:"Japan",year:"1921",scale:"1:700",price:2350,desc:"A Kuma-class cruiser converted into a torpedo cruiser carrying many torpedo tubes; an unusual historical design.",tags:["Kuma class","Conversion"],shape:"cr"},
+ {id:10,name:"USS Fletcher (DD-445)",class:"Destroyer",country:"United States",year:"1942",scale:"1:700",price:1590,desc:"Representative Fletcher-class destroyer of the US Navy.",tags:["Fletcher class","Pacific"],shape:"dd"},
+ {id:11,name:"HMS Belfast",class:"Light Cruiser",country:"United Kingdom",year:"1939",scale:"1:700",price:2290,desc:"A Town-class cruiser preserved today as a museum ship in London.",tags:["Town class","Atlantic"],shape:"cr"},
+ {id:12,name:"USS Enterprise (CV-6)",class:"Aircraft Carrier",country:"United States",year:"1938",scale:"1:700",price:4590,desc:"The celebrated Yorktown-class carrier that served throughout the Pacific War.",tags:["Yorktown class","Pacific"],shape:"cv"},
+ {id:13,name:"IJN Shōkaku",class:"Aircraft Carrier",country:"Japan",year:"1941",scale:"1:700",price:4390,desc:"Lead ship of the Shōkaku-class fleet carriers.",tags:["Shōkaku class","Pacific"],shape:"cv"},
+ {id:14,name:"USS Casablanca (CVE-55)",class:"Escort Carrier",country:"United States",year:"1943",scale:"1:700",price:3190,desc:"An example of the mass-produced Casablanca-class escort carriers.",tags:["Casablanca class","Escort"],shape:"cv"},
+ {id:15,name:"USS Wahoo (SS-238)",class:"Fleet Submarine",country:"United States",year:"1942",scale:"1:700",price:1490,desc:"A Gato-class fleet submarine that operated in the Pacific.",tags:["Gato class","Pacific"],shape:"ss"},
+ {id:16,name:"Surcouf",class:"Cruiser Submarine",country:"France",year:"1934",scale:"1:700",price:1790,desc:"A large French submarine cruiser with unusual surface-ship characteristics; lost in 1942.",tags:["French Navy","Unusual design"],shape:"ss"},
+ {id:17,name:"Type A Ko-hyoteki",class:"Midget Submarine",country:"Japan",year:"1941",scale:"1:700",price:990,desc:"A small Japanese two-person submarine type used during the war.",tags:["Special-purpose","Pacific"],shape:"ss"},
+ {id:18,name:"USS Nautilus (SSN-571)",class:"Nuclear Submarine",country:"United States",year:"1954",scale:"1:700",price:1890,desc:"The world's first operational nuclear-powered submarine; included as a post-war addendum.",tags:["Post-war","Nuclear-powered"],shape:"ss"},
+ {id:19,name:"Scharnhorst",class:"Battleship",country:"Germany",year:"1939",scale:"1:700",price:3490,desc:"German capital ship often described as a battleship, though its classification is debated.",tags:["Scharnhorst class","Atlantic"],shape:"bb"},
+ {id:20,name:"HMS Dreadnought (1906)",class:"Battleship",country:"United Kingdom",year:"1906",scale:"1:700",price:2890,desc:"A pre-WWI landmark design included as a bonus historical reference model.",tags:["Pre-WWI","Dreadnought"],shape:"bb"}
+];
+const FLEET=JSON.parse(document.getElementById('fleetData').textContent);
+const pageSize=()=>matchMedia("(max-width:600px)").matches?6:12;let pg=0;
+function renderPager(pages){const p=document.getElementById("pager");p.textContent="";if(pages<2)return;
+ const mk=(t,d)=>{const b=document.createElement("button");b.className="btn";b.type="button";b.textContent=t;b.disabled=pg+d<0||pg+d>=pages;b.onclick=()=>{pg+=d;render();document.getElementById("catalog").scrollIntoView({behavior:"smooth"})};return b};
+ const l=document.createElement("span");l.textContent="Page "+(pg+1)+" of "+pages;p.append(mk("‹ Previous",-1),l,mk("Next ›",1))}
+const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+function mapClass(cat,name,note){const c=cat.toLowerCase(),n=note.toLowerCase();
+ if(c==='capital ships and carrier')return name==='Graf Zeppelin'?'Aircraft Carrier':'Battleship';
+ if(c.startsWith('battleships'))return n.includes('battlecruiser')?'Battlecruiser':'Battleship';
+ if(c.includes('seaplane')||n.includes('seaplane'))return 'Transport & Support';
+ if(c.includes('carrier'))return n.includes('escort carrier')?'Escort Carrier':'Aircraft Carrier';
+ if(c.startsWith('armed merchant')||c.startsWith('raiders'))return 'Raider & Auxiliary';
+ if(c==='heavy cruisers')return 'Heavy Cruiser';if(c==='light cruisers')return 'Light Cruiser';
+ if(c==='cruisers')return n.includes('heavy')?'Heavy Cruiser':n.includes('light')?'Light Cruiser':'Cruiser';
+ if(c.includes('destroyer'))return 'Destroyer';if(c.includes('torpedo boat'))return 'Torpedo Boat';
+ if(c.startsWith('escort'))return 'Escort';if(c.startsWith('monitors'))return 'Minelayer & Monitor';
+ if(c==='u-boats')return 'U-boat';if(c.includes('submarine'))return 'Submarine';
+ return 'Transport & Support'}
+const SHAPE={Battleship:'bb',Battlecruiser:'bc','Aircraft Carrier':'cv','Escort Carrier':'cv',Submarine:'ss','U-boat':'ss',Destroyer:'dd','Torpedo Boat':'dd',Escort:'dd','Minelayer & Monitor':'dd'};
+const BASE={Battleship:3500,Battlecruiser:3300,'Aircraft Carrier':3900,'Escort Carrier':2400,'Heavy Cruiser':2450,'Light Cruiser':2200,Cruiser:2300,'Raider & Auxiliary':1900,Destroyer:1590,'Torpedo Boat':1200,Escort:1100,'Minelayer & Monitor':1700,'Transport & Support':1500,Submarine:1150,'U-boat':1100};
+const normName=s=>s.toLowerCase().replace(/\(.*?\)/g,'').replace(/^(uss|hms|ijn|hmas|hmcs|ss)\s+/,'').trim();
+{const have=new Set(products.map(p=>normName(p.name)));let id=100;
+ FLEET.forEach(f=>f.cats.forEach(c=>c.ships.forEach(s=>{if(have.has(normName(s[1])))return;
+  const cls=mapClass(c.name,s[1],s[2]);id++;
+  products.push({id,name:esc(s[1]),class:cls,country:f.country==='Britain'?'United Kingdom':f.country,navy:esc(f.navy),year:'',scale:'1:700',price:(BASE[cls]||1500)+((s[0]*37+s[1].length*11)%7)*30,desc:esc(/[.!?]$/.test(s[2])?s[2]:s[2]+'.'),tags:[esc(c.name)],shape:SHAPE[cls]||'cr'})})))}
+let activeCategory="All",cart={};
+const money=n=>"₱"+n.toLocaleString("en-PH",{minimumFractionDigits:2,maximumFractionDigits:2});
+const K={h:'#465150',h2:'#869eac',s:'#657678',s2:'#7b909b',l:'#1f4d7b',a:'#2967a5',w:'#4a6675',d:'#1f2d3a'};
+const rnd=t=>{let x=2166136261;for(const c of t)x=Math.imul(x^c.charCodeAt(0),16777619);x>>>=0||(x=1);return()=>{x^=x<<13;x>>>=0;x^=x>>>17;x^=x<<5;x>>>=0;return x/4294967296}};
+const kind=c=>/Submarine|U-boat/.test(c)?'ss':/Carrier/.test(c)?'cv':c==='Battlecruiser'?'bc':/Battleship/.test(c)?'bb':c==='Heavy Cruiser'?'hc':/Cruiser/.test(c)?'lc':c==='Destroyer'?'dd':/Torpedo Boat|^Escort$/.test(c)?'tb':/Monitor/.test(c)?'mon':'mer';
+const T4=[[.8,3,0,1],[.7,3,1,1],[.22,3,1,-1],[.12,3,0,-1]],T4b=[[.8,2,0,1],[.7,2,1,1],[.24,2,1,-1],[.14,2,0,-1]],T3=[[.8,3,0,1],[.7,3,1,1],[.2,3,0,-1]];
+const FAM={bismarck:{L:1,tur:T4b,fun:[.54],tw:{x:.5,k:'blk',h:1.15}},scharnhorst:{L:.97,tur:T3,fun:[.55],tw:{x:.5,k:'blk',h:1.1}},
+'admiral graf spee':{L:.85,tur:[[.74,3,0,1],[.2,3,0,-1]],fun:[.56],tw:{x:.5,k:'blk',h:1.3}},
+'admiral hipper':{L:.85,sz:.8,tur:T4b,fun:[.52],tw:{x:.56,k:'blk',h:.95}},
+yamato:{L:1,tur:T3,fun:[.56],tw:{x:.52,k:'pag',h:1.25}},nagato:{L:.92,tur:T4b,fun:[.58],tw:{x:.5,k:'pag',h:1.2}},
+hood:{L:1,tur:T4b,fun:[.48,.6],tw:{x:.54,k:'blk',h:.95}},
+'prince of wales':{L:.95,tur:[[.8,4,0,1],[.69,2,1,1],[.2,4,0,-1]],fun:[.55],tw:{x:.48,k:'blk',h:1.1}},
+'ark royal':{L:1,tw:{x:.6,k:'isl',h:1.1}},illustrious:{L:.97,tw:{x:.58,k:'isl',h:1.05}},enterprise:{L:1,tw:{x:.58,k:'isl',h:1.25}},
+lexington:{L:1,tur:[[.9,2,0,1],[.82,2,0,1],[.14,2,0,-1],[.06,2,0,-1]],tw:{x:.6,k:'isl',h:1.4}},
+akagi:{L:1,tw:{x:.35,k:'isl',h:.9}},kaga:{L:1,tw:{x:.4,k:'isl',h:.9}},zuikaku:{L:.97,tw:{x:.6,k:'isl',h:1}},
+arizona:{L:.9,tur:T4,fun:[.55],tw:{x:.46,k:'blk',h:1.5}},'north carolina':{L:.95,tur:T3,fun:[.55],tw:{x:.5,k:'blk',h:1.1}},
+missouri:{L:1,tur:T3,fun:[.5,.62],tw:{x:.46,k:'blk',h:1.1}},richelieu:{L:.95,tur:[[.78,4,0,1],[.66,4,1,1]],fun:[.5],tw:{x:.48,k:'blk',h:1.1}},
+littorio:{L:.95,tur:T3,fun:[.56],tw:{x:.5,k:'blk',h:1.3}},surcouf:{L:.85,gun:2},'u-47':{L:.7,gun:1},
+fletcher:{L:.65,tur:[[.82,1,0,1],[.72,1,1,1],[.3,1,1,-1],[.2,1,0,-1],[.12,1,0,-1]]}};
+[['tirpitz','bismarck'],['gneisenau','scharnhorst'],['prinz eugen','admiral hipper'],['musashi','yamato'],['king george v','prince of wales'],['jean bart','richelieu'],['dunkerque','richelieu'],['strasbourg','richelieu'],['vittorio veneto','littorio'],['roma','littorio']].forEach(([a,b])=>FAM[a]=FAM[b]);
+function spec(p){const r=rnd(p.name),k=kind(p.class),n=normName(p.name),jp=p.country==='Japan',cut=(a,m)=>a.slice(0,m);
+ const T={bb:{L:.9+.1*r(),D:112,sz:1,tur:r()<.5?T4:cut(T4b,3),fun:r()<.5?[.55]:[.45,.6],tw:{x:.5,k:jp?'pag':'blk',h:1.1}},
+ bc:{L:.95+.05*r(),D:112,sz:.95,tur:cut(T4b,3),fun:[.45,.58],tw:{x:.52,k:'blk',h:1}},
+ hc:{L:.8+.08*r(),D:114,sz:.75,tur:cut(T4,3+(r()<.5?1:0)),fun:r()<.5?[.5]:[.42,.56],tw:{x:.55,k:jp?'pag':'blk',h:.85}},
+ lc:{L:.7+.1*r(),D:116,sz:.62,tur:cut(T4,2+Math.floor(r()*3)),fun:cut([.4,.52,.64],2+(r()<.5?1:0)),tw:{x:.6,k:'blk',h:.7}},
+ dd:{L:.55+.1*r(),D:120,sz:.45,tur:cut([[.82,1,0,1],[.72,1,1,1],[.26,1,1,-1],[.16,1,0,-1]],2+Math.floor(r()*3)),fun:r()<.5?[.5]:[.44,.58],tw:{x:.66,k:'blk',h:.5},tt:1},
+ tb:{L:.42+.1*r(),D:122,sz:.4,tur:[[.8,1,0,1],[.25,1,0,-1]],fun:[.5],tw:{x:.65,k:'blk',h:.45}},
+ mon:{L:.5+.08*r(),D:124,sz:1.25,tur:cut([[.7,2,0,1],[.3,2,0,-1]],1+(r()<.5?1:0)),fun:[.5],tw:{x:.52,k:'blk',h:.5}},
+ mer:{L:.72+.12*r(),D:108,sz:.4,tur:/Raider/.test(p.class)?[[.85,1,0,1],[.15,1,0,-1]]:[],fun:[.58],tw:{x:.66,k:'hse',h:.9},der:[.3,.8]},
+ cv:{L:/Escort/.test(p.class)?.7:.95+.05*r(),D:114,sz:.5,tur:[],fun:[],tw:{x:.35+.3*r(),k:'isl',h:1},fd:1},
+ ss:{L:/Midget/.test(p.class)?.35:.75+.1*r(),D:126,sz:.5,tur:[],fun:[],tw:{x:.55,k:'cts',h:1},gun:/Nuclear|Midget/.test(p.class)?0:r()<.5?1:0}}[k];
+ const F=FAM[n];return{k,...T,...(F||{}),det:!!F,r}}
+function shipSVG(p){const s=spec(p),D=s.D,B=D+28,xs=250-225*s.L,xe=250+225*s.L,X=f=>xs+(xe-xs)*f,z=s.sz,W=`<path d="M10 ${B-6}q60-9 120 0t120 0t120 0t120 0" fill="none" stroke="${K.w}" stroke-width="3" opacity=".55"/>`;let o='';
+ const ln=(d,c,w)=>`<path d="${d}" stroke="${c}" stroke-width="${w}" fill="none"/>`,box=(x,y,w,h,c)=>`<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${w.toFixed(1)}" height="${h.toFixed(1)}" fill="${c||K.s}" stroke="${K.l}" stroke-width="1.5"/>`;
+ if(s.k==='ss'){const y=122,cx=X(.55),big=s.gun===2;
+  o=`<path d="M${xs} ${y}Q${xs+20} 104 ${xs+60} 103L${xe-60} 103Q${xe-10} 104 ${xe} ${y}Q${xe-20} 140 ${xe-60} 141L${xs+60} 141Q${xs+20} 140 ${xs} ${y}Z" fill="#7c95a1" stroke="${K.l}" stroke-width="2"/>`+box(cx-17,76,34,27)+box(cx-8,64,16,12,K.s2)+ln(`M${cx+3} 64V46h9`,K.l,3);
+  if(s.gun)o+=box(X(.8)-(big?14:5),big?84:92,big?28:10,big?19:11)+ln(`M${X(.8)+(big?12:4)} ${big?92:97}h${big?26:14}`,K.a,big?4:2.5);
+  if(s.det)o+=ln(`M${xs+30} 112H${xe-30}`,K.h2,1);
+  return`<svg class="ship-svg" viewBox="0 0 500 190" aria-hidden="true">${o}<path d="M20 126q60-10 120 0t120 0t120 0t120 0" fill="none" stroke="${K.w}" stroke-width="3" opacity=".6"/></svg>`}
+ o+=`<path d="M${xs} ${D}L${xe+8} ${D-5}L${xe-22} ${B}L${xs+24} ${B}L${xs+2} ${D+12}Z" fill="${K.h}" stroke="${K.l}" stroke-width="2"/>`+ln(`M${xs+3} ${D+7}L${xe} ${D+2}`,K.h2,4);
+ let Y=D;if(s.fd){Y=D-16;o+=box(xs-6,Y,xe-xs+16,6,K.h)+ln(`M${xs+4} ${Y+3}H${xe-4}`,K.h2,1);for(let i=0;i<6;i++)o+=`<path d="M${X(.1+.13*i).toFixed(1)} ${Y}l5-6h10l-2 6z" fill="${K.d}"/>`}
+ s.tur.forEach(([f,n,lv,dr])=>{const w=18*z,h=9*z,x=X(f),y=Y-h-lv*9*z;if(lv)o+=box(x-w*.4,y+h,w*.8,9*z,K.s2);o+=box(x-w/2,y,w,h);for(let i=0;i<n;i++){const yb=y+h*(n>1?.3+.4*i/(n-1):.5);o+=ln(`M${(x+dr*w*.3).toFixed(1)} ${yb.toFixed(1)}h${dr*22*z}`,K.a,Math.max(1.5,2.2*z))}});
+ const t=s.tw,tx=X(t.x),h=t.h;
+ if(t.k==='blk')o+=box(tx-11*h,Y-18*h,22*h,18*h)+box(tx-8*h,Y-29*h,16*h,11*h,K.s2)+box(tx-11*h,Y-32*h,22*h,3,K.h)+ln(`M${tx} ${Y-32*h}V${Y-48*h}M${tx-7} ${Y-44*h}h14`,K.l,2);
+ if(t.k==='pag'){for(let i=0;i<5;i++){const w=(28-i*4)*h;o+=box(tx-w/2,Y-9*(i+1)*h,w,9*h,i%2?K.s2:K.s)}o+=ln(`M${tx} ${Y-45*h}V${Y-58*h}`,K.l,2)}
+ if(t.k==='isl')o+=box(tx-13,Y-24*h,26,24*h)+box(tx-9,Y-33*h,18,9*h,K.s2)+box(tx+13,Y-17*h,10,17*h,K.s2)+ln(`M${tx} ${Y-33*h}V${Y-46*h}M${tx-6} ${Y-42*h}h12`,K.l,2);
+ if(t.k==='hse')o+=box(tx-18,Y-16,36,16)+box(tx-10,Y-26,20,10,K.s2);
+ s.fun.forEach(f=>{const x=X(f),w=12+8*z,fh=14+16*z;o+=`<path d="M${x-w/2} ${D}L${x-w/2+3} ${D-fh}H${x+w/2+3}L${x+w/2} ${D}Z" fill="${K.s2}" stroke="${K.l}" stroke-width="1.5"/>`+box(x-w/2+3,D-fh,w,3,K.d)});
+ (s.der||[]).forEach(f=>{const x=X(f);o+=ln(`M${x} ${D}V${D-34}M${x} ${D-30}l${f<.5?-26:26} 24`,K.l,2)});
+ if(s.k==='mer'||s.k==='tb'||s.k==='dd'||s.k==='lc'||s.k==='hc')o+=ln(`M${X(.9)} ${D-16}V${D}`,K.l,1.5)
+ if(s.tt)o+=box(X(.4),D-6,16,6,K.d);
+ if(s.det){for(let i=0;i<20;i++)o+=`<circle cx="${X(.08+.042*i).toFixed(1)}" cy="${D+14}" r="1.2" fill="${K.h2}"/>`;o+=ln(`M${xs+6} ${Y-3}H${xe-6}`,K.h2,.8).replace('/>',' stroke-dasharray="2 2"/>');[.36,.4,.64,.68].forEach(f=>o+=`<circle cx="${X(f).toFixed(1)}" cy="${Y-3.5}" r="1.8" fill="${K.d}"/>`);o+=ln(`M${xs+8} ${Y}V${Y-22}`,K.l,1.5)+`<path d="M${xs+8} ${Y-22}h10l-3 3 3 3h-10z" fill="${K.a}"/>`}
+ return`<svg class="ship-svg" viewBox="0 0 500 190" aria-hidden="true">${o}${W}</svg>`}
+function render(){
+ const q=document.getElementById("searchInput").value.toLowerCase();
+ const country=document.getElementById("countryFilter").value;
+ const sort=document.getElementById("sortFilter").value;
+ let list=products.filter(p=>(activeCategory==="All"||p.class===activeCategory)&&(country==="All"||p.country===country)&&[p.name,p.class,p.country,p.desc,...p.tags].join(" ").toLowerCase().includes(q));
+ if(sort==="low")list.sort((a,b)=>a.price-b.price);if(sort==="high")list.sort((a,b)=>b.price-a.price);if(sort==="name")list.sort((a,b)=>a.name.localeCompare(b.name));
+ const total=list.length,ps=pageSize(),pages=Math.max(1,Math.ceil(total/ps));if(pg>=pages)pg=pages-1;list=list.slice(pg*ps,pg*ps+ps);renderPager(pages);
+ document.getElementById("resultCount").textContent=`Showing ${total?pg*ps+1:0}–${pg*ps+list.length} of ${total} model${total===1?"":"s"}`;
+ document.getElementById("productGrid").innerHTML=list.length?list.map(p=>`<article class="product"><div class="product-visual"><span class="scale">${p.scale} SCALE MODEL</span>${shipSVG(p)}</div><div class="product-body"><div class="tag">${p.country} · ${p.class}</div><h3>${p.name}</h3><p>${p.desc}</p><div class="specs"><span>${p.year?"Commissioned "+p.year:p.navy}</span>${p.tags.slice(0,1).map(t=>`<span>${t}</span>`).join("")}</div><div class="product-foot"><span class="price">${money(p.price)}</span>${p.stock===0?'<button class="add" disabled>Sold out</button>':`<button class="add" onclick="addToCart(${p.id})">Add to cart +</button>`}</div></div></article>`).join(""):`<div class="empty">No ship models match your search. Try another name or category.</div>`;
+}
+const CLASS_GROUPS=[["Battleships and cruisers",["Battleship","Super Heavy Battleship","Battlecruiser","Heavy Cruiser","Light Cruiser","Torpedo Cruiser","Cruiser"]],["Aircraft carriers",["Aircraft Carrier","Escort Carrier"]],["Destroyers and small craft",["Destroyer","Torpedo Boat","Escort","Minelayer & Monitor"]],["Submarines",["Submarine","U-boat","Fleet Submarine","Cruiser Submarine","Midget Submarine","Nuclear Submarine"]],["Support ships",["Raider & Auxiliary","Transport & Support"]]];
+const CLASS_LABEL={"Escort":"Escorts and sloops","Minelayer & Monitor":"Monitors and minelayers","Raider & Auxiliary":"Raiders and auxiliaries","Transport & Support":"Transports and support","Torpedo Boat":"Torpedo boats","U-boat":"U-boats"};
+function buildClassFilter(){const sel=document.getElementById("classFilter"),keep=sel.value,cnt={};sel.textContent="";products.forEach(p=>cnt[p.class]=(cnt[p.class]||0)+1);
+ sel.append(new Option("All classes ("+products.length+")","All"));
+ CLASS_GROUPS.forEach(([g,list])=>{const og=document.createElement("optgroup");og.label=g;list.filter(c=>cnt[c]).forEach(c=>og.append(new Option((CLASS_LABEL[c]||c)+" ("+cnt[c]+")",c)));if(og.children.length)sel.append(og)});
+ const known=new Set(CLASS_GROUPS.flatMap(g=>g[1])),other=Object.keys(cnt).filter(c=>!known.has(c)).sort();
+ if(other.length){const og=document.createElement("optgroup");og.label="Other";other.forEach(c=>og.append(new Option(c+" ("+cnt[c]+")",c)));sel.append(og)}
+ if(keep&&[...sel.options].some(o=>o.value===keep))sel.value=keep;else{sel.value="All";activeCategory="All"}}
+function setCategory(cat){activeCategory=cat;pg=0;document.getElementById("classFilter").value=cat;render()}
+buildClassFilter();
+document.getElementById("classFilter").addEventListener("change",e=>setCategory(e.target.value));
+["searchInput","countryFilter","sortFilter"].forEach(id=>document.getElementById(id).addEventListener(id==="searchInput"?"input":"change",()=>{pg=0;render()}));
+function addToCart(id){cart[id]=(cart[id]||0)+1;updateCart();toggleCart(true)}
+function changeQty(id,delta){cart[id]=(cart[id]||0)+delta;if(cart[id]<=0)delete cart[id];updateCart()}
+function removeItem(id){delete cart[id];updateCart()}
+function updateCart(){
+ const entries=Object.entries(cart);const count=entries.reduce((s,[,q])=>s+q,0);const total=entries.reduce((s,[id,q])=>s+products.find(p=>p.id==id).price*q,0);
+ document.getElementById("cartCount").textContent=count;document.getElementById("cartTotal").textContent=money(total);
+ document.getElementById("cartItems").innerHTML=entries.length?entries.map(([id,q])=>{const p=products.find(x=>x.id==id);return `<div class="cart-item"><div><strong>${p.name}</strong><small>${p.class} · ${p.scale}</small><div class="qty"><button onclick="changeQty(${id},-1)">−</button><span>${q}</span><button onclick="changeQty(${id},1)">+</button></div></div><div style="text-align:right"><strong>${money(p.price*q)}</strong><br><button class="remove" onclick="removeItem(${id})">Remove</button></div></div>`}).join(""):`<div class="empty">Your collection is empty.<br>Browse the catalog and add a model.</div>`;
+}
+function toggleCart(open){document.getElementById("cartPanel").classList.toggle("open",open);document.getElementById("overlay").classList.toggle("show",open)}
+function checkout(){if(!Object.keys(cart).length){alert("Your cart is empty.");return}document.getElementById("modal").classList.add("show")}
+function closeModal(){document.getElementById("modal").classList.remove("show")}
+render();updateCart();
+
+const $=id=>document.getElementById(id);
+let curNavy=0,fleetCap=20;
+function el(t,c,x){const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
+function row(n,s,note,tag){const r=el('div','ship-row');r.append(el('span','n',n),el('span','s',s));const t=el('span','t',note);r.append(t);if(tag)r.append(el('span','c',tag));return r}
+function renderTabs(){const box=$('fleetTabs');box.textContent='';FLEET.forEach((f,i)=>{const b=el('button',null,f.country);b.type='button';b.setAttribute('aria-pressed',String(i===curNavy&&!$('fleetSearch').value));b.onclick=()=>{curNavy=i;$('fleetSearch').value='';renderFleet()};box.append(b)})}
+function renderFleet(){
+ const q=$('fleetSearch').value.trim().toLowerCase(),list=$('fleetList');list.textContent='';renderTabs();
+ if(q){let hits=0;const det=el('div');
+  FLEET.forEach(f=>f.cats.forEach(c=>c.ships.forEach(s=>{if((s[1]+' '+s[2]+' '+c.name+' '+f.country).toLowerCase().includes(q)){hits++;det.append(row(s[0],s[1],s[2],f.country+' · '+c.name))}})));
+  $('fleetTitle').textContent='Search results';$('fleetCount').textContent=hits+(hits===1?' vessel':' vessels')+' found';
+  if(!hits){list.append(el('div','fleet-empty','No vessels match "'+$('fleetSearch').value+'". Try a ship name, a class or a place.'));return}
+  const box=el('div','fleet-cat searching');box.style.padding='0';[...det.children].slice(0,fleetCap).forEach(r=>{r.querySelector('.c').style.display='block';box.append(r)});list.append(box);if(hits>fleetCap){const mb=el('button','btn','Show more results ('+(hits-fleetCap)+' left)');mb.type='button';mb.style.marginTop='16px';mb.onclick=()=>{fleetCap+=20;renderFleet()};list.append(mb)}return}
+ const f=FLEET[curNavy];$('fleetTitle').textContent=f.country+' — '+f.navy;$('fleetCount').textContent=f.cats.reduce((a,c)=>a+c.ships.length,0)+' vessels in '+f.cats.length+' groups';
+ f.cats.forEach((c,i)=>{const d=el('details','fleet-cat');if(i===0)d.open=true;const sm=el('summary',null,c.name);sm.append(el('small',null,c.ships.length+' vessels'));d.append(sm);c.ships.forEach(s=>d.append(row(s[0],s[1],s[2])));list.append(d)})}
+$('fleetSearch').addEventListener('input',()=>{fleetCap=20;renderFleet()});renderFleet();
+$('contactForm').addEventListener('submit',e=>{e.preventDefault();const f=e.target,to='navyarsenalbusiness@gmail.com',n=f.name.value.trim(),body=f.msg.value.trim()+'\n\nFrom: '+n+' ('+f.email.value.trim()+')',st=$('formStatus'),a=document.createElement('a');a.href='mailto:'+to+'?subject='+encodeURIComponent('Naval Arsenal message from '+n)+'&body='+encodeURIComponent(body);a.textContent='Open your email app to send it';a.style.cssText='color:var(--gold2);text-decoration:underline';st.textContent='Thanks, '+n+'. ';st.append(a,document.createTextNode(' or write to '+to+'.'));f.reset()});
+
+/* ===== Accounts (stored in this browser) ===== */
+const MEM={};
+const LS={get(k,d){try{const v=localStorage.getItem(k);if(v!=null)return JSON.parse(v)}catch(e){}return k in MEM?MEM[k]:d},
+ set(k,v){MEM[k]=v;try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}},
+ del(k){delete MEM[k];try{localStorage.removeItem(k)}catch(e){}}};
+const K256=[],H256=[];{let n=2,c=0;while(c<64){let p=true;for(let i=2;i*i<=n;i++)if(n%i===0){p=false;break}
+ if(p){K256.push(Math.floor((Math.pow(n,1/3)%1)*4294967296)>>>0);if(c<8)H256.push(Math.floor((Math.sqrt(n)%1)*4294967296)>>>0);c++}n++}}
+function sha256(msg){const b=Array.from(new TextEncoder().encode(msg)),l=b.length*8;b.push(0x80);while(b.length%64!==56)b.push(0);
+ b.push(0,0,0,0,(l>>>24)&255,(l>>>16)&255,(l>>>8)&255,l&255);
+ const h=H256.slice(),w=new Array(64),R=(x,n)=>(x>>>n)|(x<<(32-n));
+ for(let o=0;o<b.length;o+=64){for(let i=0;i<16;i++)w[i]=(b[o+4*i]<<24)|(b[o+4*i+1]<<16)|(b[o+4*i+2]<<8)|b[o+4*i+3];
+  for(let i=16;i<64;i++){const a=w[i-15],c=w[i-2];w[i]=(w[i-16]+(R(a,7)^R(a,18)^(a>>>3))+w[i-7]+(R(c,17)^R(c,19)^(c>>>10)))|0}
+  let [a,bb,c,d,e,f,g,hh]=h;
+  for(let i=0;i<64;i++){const t1=(hh+(R(e,6)^R(e,11)^R(e,25))+((e&f)^(~e&g))+K256[i]+w[i])|0,t2=((R(a,2)^R(a,13)^R(a,22))+((a&bb)^(a&c)^(bb&c)))|0;
+   hh=g;g=f;f=e;e=(d+t1)|0;d=c;c=bb;bb=a;a=(t1+t2)|0}
+  [a,bb,c,d,e,f,g,hh].forEach((v,i)=>h[i]=(h[i]+v)|0)}
+ return h.map(x=>(x>>>0).toString(16).padStart(8,'0')).join('')}
+function hashPw(pw,salt){let x=salt+pw;for(let i=0;i<2000;i++)x=sha256(x+pw+salt);return x}
+function newSalt(){const a=new Uint8Array(16);try{crypto.getRandomValues(a)}catch(e){for(let i=0;i<16;i++)a[i]=Math.floor(Math.random()*256)}return Array.from(a,x=>x.toString(16).padStart(2,'0')).join('')}
+let CUR=null,AUTH_NOTE='';
+const users=()=>LS.get('na_users',{});
+const ckey=e=>'na_cart_'+e,okey=e=>'na_orders_'+e;
+const validEmail=e=>/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(e);
+function sessionEmail(){try{const v=sessionStorage.getItem('na_session');if(v)return v}catch(e){}return LS.get('na_session',null)}
+function setSession(email,keep){LS.del('na_session');try{sessionStorage.removeItem('na_session')}catch(e){}
+ if(keep)LS.set('na_session',email);else{MEM.na_session=email;try{sessionStorage.setItem('na_session',email)}catch(e){}}}
+function clearSession(){LS.del('na_session');try{sessionStorage.removeItem('na_session')}catch(e){}}
+const _uc=updateCart;updateCart=function(){_uc();if(CUR)LS.set(ckey(CUR.email),cart)};
+function setAccountBtn(){document.getElementById('accountBtn').textContent=CUR?(CUR.role==='admin'?'Admin':(CUR.name||'Account').split(' ')[0]):'Sign in'}
+function loginAs(u,keep){const guest={...cart};CUR=u;setSession(u.email,keep);
+ const saved=LS.get(ckey(u.email),{});cart={...saved};Object.entries(guest).forEach(([id,q])=>cart[id]=(cart[id]||0)+q);
+ setAccountBtn();updateCart();if(u.role==='admin')setTimeout(openAdmin,0)}
+function logout(){CUR=null;clearSession();cart={};updateCart();setAccountBtn();closeAuth()}
+function checkout(){
+ const entries=Object.entries(cart);
+ if(!entries.length){alert('Your cart is empty.');return}
+ if(!CUR){toggleCart(false);openAuth('in','Sign in to place orders and track them.');return}
+ if(CUR.role==='admin'){alert('Admin accounts cannot place orders. Please sign out and use a customer account.');return}
+ for(const [id,q] of entries){const p=products.find(x=>x.id==id);if(!p||p.stock<q){alert(p?unesc(p.name)+': only '+p.stock+' left in stock.':'An item in your cart is no longer available.');updateCart();return}}
+ const lines=entries.map(([id,q])=>{const p=products.find(x=>x.id==id);return{id:Number(id),name:p.name,qty:q,price:p.price}});
+ const total=lines.reduce((t,l)=>t+l.price*l.qty,0),ts=Date.now(),ref='NA-'+ts.toString(36).toUpperCase().slice(-6);
+ const orders=LS.get(okey(CUR.email),[]);orders.unshift({ref,lines,total,createdAt:ts,status:'Pending',customer:{name:CUR.name,phone:CUR.phone||'',address:CUR.address||''}});LS.set(okey(CUR.email),orders);lines.forEach(l=>{const p=products.find(x=>x.id===l.id);if(p){p.stock-=l.qty;persist(p)}});render();
+ cart={};updateCart();
+ document.getElementById('modalMsg').textContent='Order '+ref+' was saved to your account (demo only, no payment taken). Find it under your name in the menu bar.';
+ document.getElementById('modal').classList.add('show')}
+const $a=id=>document.getElementById(id);
+function closeAuth(){$a('authModal').classList.remove('show')}
+function openAuth(view,note){if(CUR&&CUR.role==='admin'&&!view){openAdmin();return}AUTH_NOTE=note||'';renderAuth(view||(CUR?'acct':'in'));$a('authModal').classList.add('show')}
+const X='<button class="close" style="float:right" onclick="closeAuth()" aria-label="Close">✕</button>';
+const EYE='<button type="button" data-eye aria-label="Show password">👁</button>';
+function wireEyes(root){root.querySelectorAll('[data-eye]').forEach(b=>b.onclick=()=>{const i=b.parentNode.querySelector('input');i.type=i.type==='password'?'text':'password'})}
+function pwScore(pw,em,nm){if(!pw)return{s:0,l:'',t:'Use at least 8 characters. Tip: 3 or 4 random words make a strong, easy-to-remember password.'};
+ if(pw.length<8)return{s:1,l:'Too short',t:'Use at least 8 characters.'};
+ const low=pw.toLowerCase(),kinds=[/[a-z]/,/[A-Z]/,/\d/,/[^A-Za-z0-9]/].filter(r=>r.test(pw)).length;let sc=0,note='';
+ [8,12,16,20].forEach(n=>{if(pw.length>=n)sc++});if(kinds>=3)sc++;
+ const bad=['password','123456','qwerty','abc123','letmein','iloveyou','admin','welcome','monkey','dragon','navy','arsenal','battleship'];
+ if(pw.length<16&&(bad.some(w=>low.includes(w))||/(0123|1234|2345|3456|abcd|qwer)/.test(low)))sc=Math.min(sc,1),note='Avoid common words and patterns.';
+ if(/^(.)\1+$/.test(pw))sc=1,note='Avoid repeating one character.';
+ const e0=(em||'').split('@')[0].toLowerCase(),n0=(nm||'').trim().toLowerCase().split(' ')[0];
+ if((e0.length>2&&low.includes(e0))||(n0.length>2&&low.includes(n0)))sc=Math.min(sc,1),note='Do not use your name or email in your password.';
+ const s=sc<=1?1:sc===2?2:sc===3?3:4;
+ return{s,l:['','Weak','Fair','Good','Strong'][s],t:note||['','Add length, capitals, numbers or symbols, or try 3 or 4 random words.','Getting there: make it longer or add a symbol.','Good. A few more characters would make it strong.','Nice, that is a strong password.'][s]}}
+function pwMeter(pw,em,nm){const r=pwScore(pw,em,nm),b=document.getElementById('pwBar'),h=document.getElementById('pwHint');if(!b||!h)return;
+ b.style.width=r.s*25+'%';b.style.background=['#b8433a','#b8433a','#c77d1a','#1c5ea8','#2c7a58'][r.s];h.textContent=(r.l?r.l+': ':'')+r.t}
+function renderAuth(view){
+ const c=$a('authCard');
+ if(view==='in'){
+  c.innerHTML=X+'<h3>Sign In</h3><p style="color:var(--muted);margin:0" id="authSub"></p><form id="authForm" novalidate><label for="aEmail">Email</label><input id="aEmail" name="email" type="email" autocomplete="email" maxlength="120"><label for="aPw">Password</label><div class="pw"><input id="aPw" name="pw" type="password" autocomplete="current-password" maxlength="100">'+EYE+'</div><div class="keep"><input type="checkbox" id="aKeep"><label for="aKeep">Keep me signed in on this device</label></div><button class="btn gold" type="submit">Sign In</button><p class="auth-err" id="authErr" role="alert"></p></form><p class="auth-switch">New to Naval Arsenal? <a id="swUp">Create an account</a></p><p class="auth-fine">Demo admin login — email: admin@navalarsenal.com · password: Admin@123</p>';
+  $a('authSub').textContent=AUTH_NOTE||'Welcome back! Sign in to place orders and track them.';
+  wireEyes(c);$a('swUp').onclick=()=>renderAuth('up');
+  $a('authForm').onsubmit=e=>{e.preventDefault();const em=$a('aEmail').value.trim().toLowerCase(),pw=$a('aPw').value,err=$a('authErr');
+   if(!validEmail(em)){err.textContent='Please enter a valid email address.';return}
+   if(!pw){err.textContent='Please enter your password.';return}
+   const u=users()[em];if(u&&u.google&&!u.hash){err.textContent='This account uses Google sign-in. Click Continue with Google, or use Forgot password to set a password.';return}
+   if(!u||hashPw(pw,u.salt)!==u.hash){err.textContent='Incorrect email or password.';return}
+   loginAs(u,$a('aKeep').checked);AUTH_NOTE='';closeAuth()};
+ }else if(view==='up'){
+  c.innerHTML=X+'<h3>Create account</h3><p style="color:var(--muted);margin:0">Save your cart and track your orders.</p><form id="authForm" novalidate><label for="aName">Full name</label><input id="aName" name="name" autocomplete="name" maxlength="80"><label for="aEmail">Email</label><input id="aEmail" name="email" type="email" autocomplete="email" maxlength="120"><label for="aPw">Password</label><div class="pw"><input id="aPw" name="pw" type="password" autocomplete="new-password" maxlength="100">'+EYE+'</div><div class="pw-meter" aria-hidden="true"><div id="pwBar"></div></div><p class="pw-hint" id="pwHint" aria-live="polite">Use at least 8 characters. Tip: 3 or 4 random words make a strong, easy-to-remember password.</p><label for="aPw2">Confirm password</label><div class="pw"><input id="aPw2" type="password" autocomplete="new-password" maxlength="100">'+EYE+'</div><div class="keep"><input type="checkbox" id="aTerms"><label for="aTerms">I agree to the <a href="#privacy" onclick="closeAuth()">Terms and Privacy Notice</a></label></div><div class="keep" style="margin-bottom:6px"><input type="checkbox" id="aKeep" checked><label for="aKeep">Keep me signed in on this device</label></div><button class="btn gold" type="submit">Create account</button><p class="auth-err" id="authErr" role="alert"></p></form><p class="auth-switch">Already have an account? <a id="swIn">Sign in</a></p><p class="auth-fine">Demo accounts are stored in this browser only, so they do not follow you to another device. Please do not reuse a password from another site.</p>';
+  wireEyes(c);$a('swIn').onclick=()=>renderAuth('in');$a('aPw').addEventListener('input',()=>pwMeter($a('aPw').value,$a('aEmail').value,$a('aName').value));
+  $a('authForm').onsubmit=e=>{e.preventDefault();const name=$a('aName').value.trim(),em=$a('aEmail').value.trim().toLowerCase(),pw=$a('aPw').value,err=$a('authErr');
+   if(!name){err.textContent='Please enter your name.';return}
+   if(!validEmail(em)){err.textContent='Please enter a valid email address.';return}
+   if(pw.length<8){err.textContent='Password must be at least 8 characters.';return}
+   if(pw!==$a('aPw2').value){err.textContent='Passwords do not match.';return}
+   if(!$a('aTerms').checked){err.textContent='Please agree to the Terms and Privacy Notice to create an account.';return}
+   const all=users();if(all[em]){err.textContent='An account with this email already exists. Try signing in.';return}
+   const salt=newSalt();all[em]={name,email:em,salt,hash:hashPw(pw,salt),phone:'',address:'',created:Date.now()};LS.set('na_users',all);
+   loginAs(all[em],$a('aKeep').checked);closeAuth()};
+ }else{
+  c.innerHTML=X+'<div class="eyebrow">Signed in</div><h3 id="acctHi"></h3><p style="color:var(--muted);margin:0" id="acctMail"></p><form id="authForm" novalidate><label for="aName">Full name</label><input id="aName" maxlength="80"><label for="aPhone">Phone</label><input id="aPhone" type="tel" maxlength="30"><label for="aAddr">Delivery address</label><textarea id="aAddr" rows="3" maxlength="250"></textarea><button class="btn gold" type="submit" style="margin-top:14px">Save profile</button><p class="auth-ok" id="authOk" role="status"></p></form><h3 style="font-size:1.4rem;margin:22px 0 4px">My orders</h3><div id="ordersList"></div><button class="btn out" id="outBtn" type="button">Sign out</button>';
+  $a('acctHi').textContent='Hi, '+(CUR.name||'collector');$a('acctMail').textContent=CUR.email;
+  $a('aName').value=CUR.name||'';$a('aPhone').value=CUR.phone||'';$a('aAddr').value=CUR.address||'';
+  $a('authForm').onsubmit=e=>{e.preventDefault();const all=users(),u=all[CUR.email];if(!u)return;
+   u.name=$a('aName').value.trim()||u.name;u.phone=$a('aPhone').value.trim();u.address=$a('aAddr').value.trim();LS.set('na_users',all);CUR=u;setAccountBtn();
+   $a('acctHi').textContent='Hi, '+u.name;$a('authOk').textContent='Profile saved.'};
+  $a('outBtn').onclick=logout;
+  const box=$a('ordersList'),os=LS.get(okey(CUR.email),[]);
+  if(!os.length){const p=document.createElement('p');p.style.color='var(--muted)';p.textContent='No orders yet.';box.append(p)}
+  os.forEach(o=>{const d=document.createElement('div');d.style.cssText='border-top:1px solid var(--line);padding:10px 0';
+   const h=document.createElement('strong');h.textContent=o.ref+' · '+new Date(o.createdAt).toLocaleString('en-PH',{dateStyle:'medium',timeStyle:'short'});
+   const l=document.createElement('div');l.style.cssText='color:var(--muted);font-size:.85rem;margin:3px 0';l.textContent=o.lines.map(x=>x.qty+'× '+x.name).join(', ');
+   const t=document.createElement('div');t.textContent='Total '+money(o.total)+' · Status: '+(o.status||'Pending');d.append(h,l,t);box.append(d)});
+ }
+}
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeAuth()});
+{const em=sessionEmail(),u=em&&users()[em];if(u){CUR=u;cart={...LS.get(ckey(em),{})};setAccountBtn();updateCart()}}
+
+
+/* ===== ADMIN SIDE (demo, runs in this browser only) ===== */
+const ADMIN_EMAIL='admin@navalarsenal.com',ADMIN_PW='Admin@123';
+{const all=users();if(!all[ADMIN_EMAIL]){const salt=newSalt();all[ADMIN_EMAIL]={name:'Store Admin',email:ADMIN_EMAIL,role:'admin',salt,hash:hashPw(ADMIN_PW,salt),phone:'',address:'',created:Date.now()};LS.set('na_users',all)}}
+const EDIT_F=['name','class','country','year','scale','price','stock','desc'];
+const unesc=s=>String(s).replace(/&quot;/g,'"').replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&amp;/g,'&');
+let CAT=LS.get('na_catalog',null)||{edits:{},added:[],removed:[]};CAT.edits=CAT.edits||{};CAT.added=CAT.added||[];CAT.removed=CAT.removed||[];
+const saveCat=()=>LS.set('na_catalog',CAT);
+products.forEach(p=>{if(p.stock==null)p.stock=10});
+{const rm=new Set(CAT.removed);for(let i=products.length-1;i>=0;i--)if(rm.has(products[i].id))products.splice(i,1);
+ products.forEach(p=>{const e=CAT.edits[p.id];if(e)Object.assign(p,e)});CAT.added.forEach(a=>products.push(a))}
+function persist(p){if(p.id>=100000){const i=CAT.added.findIndex(a=>a.id===p.id);if(i>=0)CAT.added[i]=p;else CAT.added.push(p)}else{const o={};EDIT_F.forEach(k=>o[k]=p[k]);CAT.edits[p.id]=o}saveCat()}
+const _uc2=updateCart;updateCart=function(){Object.keys(cart).forEach(id=>{if(!products.find(p=>p.id==id))delete cart[id]});_uc2()};
+const _atc=addToCart;addToCart=function(id){const p=products.find(x=>x.id==id);if(!p)return;if((cart[id]||0)>=p.stock){alert('Only '+p.stock+' of this model in stock.');return}_atc(id)};
+buildClassFilter();render();updateCart();
+
+const STATUSES=['Pending','Processing','Shipped','Delivered','Cancelled'];
+const customers=()=>Object.values(users()).filter(u=>u.role!=='admin');
+function allOrders(){const out=[];customers().forEach(u=>LS.get(okey(u.email),[]).forEach(o=>out.push({...o,status:o.status||'Pending',email:u.email,cname:(o.customer&&o.customer.name)||u.name||u.email})));return out.sort((a,b)=>b.createdAt-a.createdAt)}
+function setStatus(email,ref,st){const os=LS.get(okey(email),[]),o=os.find(x=>x.ref===ref);if(!o)return;const was=o.status||'Pending';
+ if(was!=='Cancelled'&&st==='Cancelled')o.lines.forEach(l=>{const p=products.find(x=>x.id===l.id);if(p){p.stock+=l.qty;persist(p)}});
+ if(was==='Cancelled'&&st!=='Cancelled')o.lines.forEach(l=>{const p=products.find(x=>x.id===l.id);if(p){p.stock=Math.max(0,p.stock-l.qty);persist(p)}});
+ o.status=st;LS.set(okey(email),os)}
+const fmtD=t=>new Date(t).toLocaleString('en-PH',{dateStyle:'medium',timeStyle:'short'});
+
+const ADM={tab:'dash',oq:'',os:'All',pq:'',pn:25,cq:''};
+const $m=id=>document.getElementById(id);
+function openAdmin(){if(!CUR||CUR.role!=='admin')return;closeAuth();$m('admWho').textContent='Signed in as '+CUR.email;$m('adminPanel').classList.add('show');document.body.style.overflow='hidden';admTab(ADM.tab)}
+function closeAdmin(){$m('adminPanel').classList.remove('show');document.body.style.overflow='';admCloseModal()}
+function admOut(){closeAdmin();logout()}
+function admCloseModal(){$m('adminModal').classList.remove('show')}
+function admTab(t){ADM.tab=t;$m('adminTabs').innerHTML=[['dash','Dashboard'],['orders','Orders'],['products','Products'],['customers','Customers']].map(([k,l])=>`<button class="${k===t?'on':''}" onclick="admTab('${k}')">${l}</button>`).join('');
+ const b=$m('adminBody');b.scrollTop=0;
+ if(t==='dash')admDash(b);
+ else if(t==='orders'){b.innerHTML=`<h2>Orders</h2><div class="adm-bar"><input id="oq" type="search" placeholder="Search by order no., customer or email" value="${esc(ADM.oq)}"><select id="os">${['All',...STATUSES].map(s=>`<option${s===ADM.os?' selected':''}>${s}</option>`).join('')}</select></div><div id="admList"></div>`;
+  $m('oq').oninput=e=>{ADM.oq=e.target.value;admOrderList()};$m('os').onchange=e=>{ADM.os=e.target.value;admOrderList()};admOrderList()}
+ else if(t==='products'){b.innerHTML=`<h2>Products</h2><div class="adm-bar"><input id="pq" type="search" placeholder="Search models by name, class or country" value="${esc(ADM.pq)}"><button class="btn gold" onclick="admProdForm()">+ Add new model</button></div><div id="admList"></div>`;
+  $m('pq').oninput=e=>{ADM.pq=e.target.value;ADM.pn=25;admProdList()};admProdList()}
+ else{b.innerHTML=`<h2>Customers</h2><div class="adm-bar"><input id="cq" type="search" placeholder="Search customers by name or email" value="${esc(ADM.cq)}"></div><div id="admList"></div>`;
+  $m('cq').oninput=e=>{ADM.cq=e.target.value;admCustList()};admCustList()}}
+function admDash(b){const os=allOrders(),live=os.filter(o=>o.status!=='Cancelled'),rev=live.reduce((t,o)=>t+o.total,0),pend=os.filter(o=>o.status==='Pending').length,low=products.filter(p=>p.stock<=3).sort((a,c)=>a.stock-c.stock);
+ const sold={};live.forEach(o=>o.lines.forEach(l=>sold[l.name]=(sold[l.name]||0)+l.qty));const top=Object.entries(sold).sort((a,c)=>c[1]-a[1]).slice(0,5);
+ b.innerHTML=`<h2>Dashboard</h2><div class="adm-cards"><div class="adm-card"><span>Revenue</span><strong>${money(rev)}</strong></div><div class="adm-card"><span>Orders</span><strong>${os.length}</strong></div><div class="adm-card"><span>Pending orders</span><strong>${pend}</strong></div><div class="adm-card"><span>Customers</span><strong>${customers().length}</strong></div><div class="adm-card"><span>Products</span><strong>${products.length}</strong></div><div class="adm-card"><span>Low / out of stock</span><strong>${low.length}</strong></div></div>
+ <div class="adm-cols"><div class="adm-box"><h3>Recent orders</h3>${os.slice(0,6).map(o=>`<div class="adm-row"><span><strong>${esc(o.ref)}</strong> <small>${esc(o.cname)}</small></span><span>${money(o.total)} · ${o.status}</span></div>`).join('')||'<small>No orders yet. Place one from a customer account.</small>'}</div>
+ <div class="adm-box"><h3>Low stock</h3>${low.slice(0,8).map(p=>`<div class="adm-row"><span>${p.name}</span><span class="${p.stock===0?'low':''}">${p.stock===0?'Sold out':p.stock+' left'}</span></div>`).join('')||'<small>All models are well stocked.</small>'}</div></div>
+ <div class="adm-box"><h3>Best sellers</h3>${top.map(([n,q])=>`<div class="adm-row"><span>${n}</span><span>${q} sold</span></div>`).join('')||'<small>No sales yet.</small>'}</div>`}
+function admOrderList(){const q=ADM.oq.toLowerCase(),box=$m('admList');
+ const os=allOrders().filter(o=>(ADM.os==='All'||o.status===ADM.os)&&(!q||(o.ref+' '+o.cname+' '+o.email).toLowerCase().includes(q)));
+ box.innerHTML=os.length?os.map(o=>{const c=o.customer||{};return `<article class="adm-order"><div class="adm-oh"><div><strong>${esc(o.ref)}</strong><small>${fmtD(o.createdAt)}</small></div><div><b>${esc(o.cname)}</b><small>${esc(o.email)}</small></div><div class="adm-tot">${money(o.total)}</div><select class="st-${o.status}" data-email="${esc(o.email)}" data-ref="${esc(o.ref)}" onchange="admStatus(this)">${STATUSES.map(s=>`<option${s===o.status?' selected':''}>${s}</option>`).join('')}</select></div><div class="adm-ol">${o.lines.map(l=>`<div><span>${l.qty}× ${l.name}</span><span>${money(l.price*l.qty)}</span></div>`).join('')}</div>${(c.phone||c.address)?`<div class="adm-ship">Ship to: ${esc(c.address||'—')} · Phone: ${esc(c.phone||'—')}</div>`:''}</article>`}).join(''):'<div class="empty">No orders match.</div>'}
+function admStatus(sel){setStatus(sel.dataset.email,sel.dataset.ref,sel.value);sel.className='st-'+sel.value;render()}
+function admProdList(){const q=ADM.pq.toLowerCase(),box=$m('admList');
+ const ps=products.filter(p=>!q||[p.name,p.class,p.country].join(' ').toLowerCase().includes(q)),shown=ps.slice(0,ADM.pn);
+ box.innerHTML=ps.length?`<div class="adm-tblwrap"><table class="adm-tbl"><thead><tr><th>Model</th><th>Class</th><th>Country</th><th>Price</th><th>Stock</th><th></th></tr></thead><tbody>${shown.map(p=>`<tr><td><strong>${p.name}</strong></td><td>${p.class}</td><td>${p.country}</td><td>${money(p.price)}</td><td class="${p.stock<=3?'low':''}">${p.stock===0?'Sold out':p.stock}</td><td class="act"><button class="btn" onclick="admProdForm(${p.id})">Edit</button> <button class="btn danger" onclick="admDel(${p.id})">Delete</button></td></tr>`).join('')}</tbody></table></div><p class="adm-more"><small>Showing ${shown.length} of ${ps.length}</small>${ps.length>shown.length?' <button class="btn" onclick="ADM.pn+=50;admProdList()">Show more</button>':''}</p>`:'<div class="empty">No models match.</div>'}
+function admCustList(){const q=ADM.cq.toLowerCase(),box=$m('admList'),os=allOrders();
+ const cs=customers().filter(u=>!q||((u.name||'')+' '+u.email).toLowerCase().includes(q)).sort((a,c)=>(c.created||0)-(a.created||0));
+ box.innerHTML=cs.length?`<div class="adm-tblwrap"><table class="adm-tbl"><thead><tr><th>Name</th><th>Email</th><th>Phone</th><th>Address</th><th>Joined</th><th>Orders</th><th>Spent</th></tr></thead><tbody>${cs.map(u=>{const mine=os.filter(o=>o.email===u.email&&o.status!=='Cancelled');return `<tr><td><strong>${esc(u.name||'—')}</strong></td><td>${esc(u.email)}</td><td>${esc(u.phone||'—')}</td><td>${esc(u.address||'—')}</td><td>${u.created?new Date(u.created).toLocaleDateString('en-PH',{dateStyle:'medium'}):'—'}</td><td>${mine.length}</td><td>${money(mine.reduce((t,o)=>t+o.total,0))}</td></tr>`}).join('')}</tbody></table></div>`:'<div class="empty">No customers yet. Create one with “Sign in → Create an account”.</div>'}
+function admProdForm(id){const p=id?products.find(x=>x.id===id):null,c=$m('adminModalCard'),classes=[...new Set(products.map(x=>x.class))].sort();
+ c.innerHTML=`<button class="close" style="float:right" onclick="admCloseModal()" aria-label="Close">✕</button><h3>${p?'Edit model':'Add new model'}</h3><form id="pForm" novalidate>
+ <label for="fName">Model name</label><input id="fName" maxlength="80">
+ <label for="fClass">Class / type</label><input id="fClass" list="classList" maxlength="40"><datalist id="classList">${classes.map(x=>`<option value="${x}">`).join('')}</datalist>
+ <label for="fCountry">Country</label><select id="fCountry" style="width:100%;padding:14px;border-radius:8px">${['United States','Japan','Germany','United Kingdom','France','Italy','Soviet Union'].map(x=>`<option>${x}</option>`).join('')}</select>
+ <div class="row2"><div><label for="fYear">Year</label><input id="fYear" maxlength="4"></div><div><label for="fScale">Scale</label><input id="fScale" maxlength="10"></div></div>
+ <div class="row2"><div><label for="fPrice">Price (₱)</label><input id="fPrice" type="number" min="0" step="0.01"></div><div><label for="fStock">Stock</label><input id="fStock" type="number" min="0" step="1"></div></div>
+ <label for="fDesc">Description</label><textarea id="fDesc" rows="3" maxlength="300"></textarea>
+ <button class="btn gold" type="submit" style="margin-top:14px">${p?'Save changes':'Add model'}</button><p class="auth-err" id="fErr" role="alert"></p></form>`;
+ $m('fName').value=p?unesc(p.name):'';$m('fClass').value=p?unesc(p.class):'';$m('fCountry').value=p?p.country:'United States';$m('fYear').value=p?p.year:'';$m('fScale').value=p?p.scale:'1:700';$m('fPrice').value=p?p.price:'';$m('fStock').value=p?p.stock:10;$m('fDesc').value=p?unesc(p.desc):'';
+ $m('pForm').onsubmit=e=>{e.preventDefault();const name=$m('fName').value.trim(),cls=$m('fClass').value.trim(),price=parseFloat($m('fPrice').value),stock=parseInt($m('fStock').value,10),err=$m('fErr');
+  if(!name){err.textContent='Please enter a model name.';return}
+  if(!cls){err.textContent='Please enter a class or type.';return}
+  if(!(price>=0)){err.textContent='Please enter a valid price.';return}
+  if(!(stock>=0)){err.textContent='Please enter a valid stock number.';return}
+  const v={name:esc(name),class:esc(cls),country:$m('fCountry').value,year:esc($m('fYear').value.trim()),scale:esc($m('fScale').value.trim()||'1:700'),price:Math.round(price*100)/100,stock,desc:esc($m('fDesc').value.trim()||'No description yet.')};
+  if(p){Object.assign(p,v);persist(p)}
+  else{const nid=Math.max(99999,...products.map(x=>x.id),...CAT.added.map(a=>a.id))+1;const np={id:nid,navy:'',tags:[v.class],shape:SHAPE[v.class]||'cr',...v};products.push(np);persist(np)}
+  admCloseModal();buildClassFilter();render();admProdList()};
+ $m('adminModal').classList.add('show')}
+function admDel(id){const p=products.find(x=>x.id===id);if(!p||!confirm('Delete "'+unesc(p.name)+'" from the store?'))return;
+ if(id>=100000)CAT.added=CAT.added.filter(a=>a.id!==id);else{delete CAT.edits[id];if(!CAT.removed.includes(id))CAT.removed.push(id)}
+ products.splice(products.indexOf(p),1);saveCat();buildClassFilter();render();updateCart();admProdList()}
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){if($m('adminModal').classList.contains('show'))admCloseModal()}});
+{const em=sessionEmail(),u=em&&users()[em];if(u&&u.role==='admin'){CUR=u;setAccountBtn()}}
+
+/* ===== Continue with Google (DEMO simulation) ===== */
+const G_SVG='<svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.5 5.4 2.6 13.2l7.9 6.1C12.4 13.6 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 3-2.3 5.5-4.8 7.2l7.6 5.9c4.4-4.1 7-10.1 7-17.6z"/><path fill="#FBBC05" d="M10.5 28.7a14.5 14.5 0 010-9.4l-7.9-6.1a24 24 0 000 21.6l7.9-6.1z"/><path fill="#34A853" d="M24 48c6.5 0 12-2.1 16-5.8l-7.6-5.9c-2.1 1.4-4.9 2.3-8.4 2.3-6.3 0-11.6-4.1-13.5-9.8l-7.9 6.1C6.5 42.6 14.6 48 24 48z"/></svg>';
+const _ra=renderAuth;renderAuth=function(v){_ra(v);if(v==='in'||v==='up'){const fm=$a('authForm');fm.insertAdjacentHTML('afterend','<div class="g-or">or</div><button type="button" class="g-btn" id="gBtn">'+G_SVG+'Continue with Google</button>');$a('gBtn').onclick=googleForm}};
+function googleForm(){const c=$a('authCard');
+ c.innerHTML=X+'<div style="display:flex;gap:10px;align-items:center">'+G_SVG+'<strong>Sign in with Google</strong></div><h3 style="font-size:1.8rem">Choose your account</h3><form id="gForm" novalidate><label for="gName">Name</label><input id="gName" autocomplete="name" maxlength="80"><label for="gEmail">Google email</label><input id="gEmail" type="email" autocomplete="email" maxlength="120"><button class="btn gold" type="submit" style="margin-top:14px">Continue</button><p class="auth-err" id="gErr" role="alert"></p></form><p class="auth-switch"><a id="gBack">Back to sign in</a></p><p class="auth-fine">Demo simulation: this prototype has no connection to Google, so no Google password is asked or checked. Real Google sign-in needs a Google OAuth client and a hosted website.</p>';
+ $a('gBack').onclick=()=>renderAuth('in');
+ $a('gForm').onsubmit=e=>{e.preventDefault();const name=$a('gName').value.trim(),em=$a('gEmail').value.trim().toLowerCase(),err=$a('gErr');
+  if(!name){err.textContent='Please enter your name.';return}
+  if(!validEmail(em)){err.textContent='Please enter a valid email address.';return}
+  const all=users();
+  if(all[em]&&!all[em].google){err.textContent='This email already has a password account. Please sign in with your password.';return}
+  if(!all[em]){all[em]={name,email:em,google:true,salt:'',hash:'',phone:'',address:'',created:Date.now()};LS.set('na_users',all)}
+  loginAs(all[em],true);closeAuth()}}
+
+/* ===== Forgot password: emails a reset link (via EmailJS) ===== */
+/* SETUP: create a free account at emailjs.com, add an Email Service and an Email Template, then paste the 3 values below.
+   Template needs: "To Email" = {{to_email}} and the variables {{to_name}} and {{reset_link}} in the body. */
+const EMAILJS={service:'service_xl7jzxo',template:'template_8gi8el3',key:'aHJaKMBmqOzzNXYZ3'};
+const mailReady=()=>Object.values(EMAILJS).every(v=>v&&!/^YOUR_/.test(v));
+const _ra2=renderAuth;renderAuth=function(v){_ra2(v);if(v==='in'){const pw=$a('aPw').closest('.pw');pw.insertAdjacentHTML('afterend','<p style="text-align:right;margin:8px 0 0"><a id="fpLink" style="color:var(--gold2);font-weight:700;text-decoration:underline;cursor:pointer;font-size:.9rem">Forgot password?</a></p>');$a('fpLink').onclick=()=>forgotView(1)}};
+const resets=()=>{const r=LS.get('na_resets',{}),now=Date.now();Object.keys(r).forEach(k=>{if(r[k].exp<now)delete r[k]});return r};
+function forgotView(step,d){const c=$a('authCard');
+ if(step===1){
+  c.innerHTML=X+'<h3>Reset password</h3><p style="color:var(--muted);margin:0">Enter your account email and we will send you a link to choose a new password.</p><form id="fpForm" novalidate><label for="fpEmail">Email</label><input id="fpEmail" type="email" autocomplete="email" maxlength="120"><button class="btn gold" id="fpGo" type="submit" style="margin-top:14px">Send reset link</button><p class="auth-err" id="fpErr" role="alert"></p></form><p class="auth-switch"><a id="fpBack">Back to sign in</a></p>';
+  $a('fpBack').onclick=()=>renderAuth('in');
+  $a('fpForm').onsubmit=async e=>{e.preventDefault();const em=$a('fpEmail').value.trim().toLowerCase(),err=$a('fpErr'),btn=$a('fpGo');
+   if(!validEmail(em)){err.textContent='Please enter a valid email address.';return}
+   const u=users()[em];
+   if(!u){err.textContent='No account found with this email.';return}
+   if(u.role==='admin'){err.textContent='The admin password cannot be reset here.';return}
+   const last=LS.get('na_reset_last_'+em,0);if(Date.now()-last<60000){err.textContent='A link was just sent. Please wait a minute before requesting another.';return}
+   const token=newSalt(),r=resets();r[token]={em,exp:Date.now()+30*60000};LS.set('na_resets',r);
+   const link=location.href.split('#')[0]+'#reset='+token;
+   if(!mailReady()){forgotView(3,{em,link,google:!!u.google});return}
+   btn.disabled=true;btn.textContent='Sending…';err.textContent='';
+   try{const res=await fetch('https://api.emailjs.com/api/v1.0/email/send',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({service_id:EMAILJS.service,template_id:EMAILJS.template,user_id:EMAILJS.key,template_params:{to_email:em,to_name:u.name||'Collector',reset_link:link}})});
+    if(!res.ok)throw new Error((await res.text()).slice(0,120));
+    LS.set('na_reset_last_'+em,Date.now());forgotView(2,{em,google:!!u.google})}
+   catch(x){const r2=resets();delete r2[token];LS.set('na_resets',r2);btn.disabled=false;btn.textContent='Send reset link';err.textContent='Could not send the email. Check your internet connection and the EmailJS settings. ('+x.message+')'}}}
+ else if(step===2){
+  c.innerHTML=X+'<h3>Check your email</h3><p style="color:var(--muted)">We sent a password reset link to <strong id="fpTo"></strong>. It works for 30 minutes. Open the link on this same device and browser, then choose your new password.</p><p class="auth-fine">Nothing arrived? Check your spam folder, or <a id="fpAgain" style="text-decoration:underline;cursor:pointer">try again</a>.</p><button class="btn out" id="fpBack" type="button" style="width:100%;padding:12px;margin-top:10px">Back to sign in</button>';
+  $a('fpTo').textContent=d.em;$a('fpBack').onclick=()=>renderAuth('in');$a('fpAgain').onclick=()=>forgotView(1);if(d.google)c.insertAdjacentHTML('beforeend','<p class="auth-fine" style="margin:12px 0 0"><strong>Google account:</strong> this link lets you set a password for Naval Arsenal, so you can also sign in with your email and password. To recover your actual Google password, use <a href="https://accounts.google.com/signin/recovery" target="_blank" rel="noopener" style="text-decoration:underline">Google account recovery</a>.</p>')}
+ else{
+  c.innerHTML=X+'<h3>Reset link ready</h3><div style="background:#fff3d6;border:1px solid #e3c978;border-radius:8px;padding:12px;margin:12px 0;font-size:.9rem"><strong>Email is not set up yet</strong>, so no message was sent to <span id="fpTo"></span>. In the real setup this link is emailed. For now, open it here:<br><a id="fpOpen" style="font-weight:800;text-decoration:underline;color:var(--gold2)">Open reset link</a></div><button class="btn out" id="fpBack" type="button" style="width:100%;padding:12px">Back to sign in</button>';
+  $a('fpTo').textContent=d.em;$a('fpBack').onclick=()=>renderAuth('in');$a('fpOpen').href=d.link;if(d.google)c.insertAdjacentHTML('beforeend','<p class="auth-fine" style="margin:12px 0 0"><strong>Google account:</strong> this link lets you set a password for Naval Arsenal, so you can also sign in with your email and password. To recover your actual Google password, use <a href="https://accounts.google.com/signin/recovery" target="_blank" rel="noopener" style="text-decoration:underline">Google account recovery</a>.</p>')}}
+function resetForm(token){const c=$a('authCard'),r=resets()[token];
+ if(!r||!users()[r.em]){c.innerHTML=X+'<h3>Link expired</h3><p style="color:var(--muted)">This reset link is invalid, already used, or expired. Reset links work once, for 30 minutes, in the browser where they were requested.</p><button class="btn gold" id="fpNew" type="button" style="width:100%;padding:14px;border-radius:8px">Request a new link</button>';$a('fpNew').onclick=()=>{history.replaceState(null,'',location.pathname+location.search);forgotView(1)};return}
+ c.innerHTML=X+'<h3>Choose a new password</h3><p style="color:var(--muted);margin:0">For <strong id="fpTo"></strong></p><form id="fpForm" novalidate><label for="fpN">New password</label><div class="pw"><input id="fpN" type="password" autocomplete="new-password" maxlength="100">'+EYE+'</div><div class="pw-meter" aria-hidden="true"><div id="pwBar"></div></div><p class="pw-hint" id="pwHint" aria-live="polite">Use at least 8 characters.</p><label for="fpN2">Confirm new password</label><div class="pw"><input id="fpN2" type="password" autocomplete="new-password" maxlength="100">'+EYE+'</div><button class="btn gold" type="submit" style="margin-top:14px">Change password</button><p class="auth-err" id="fpErr" role="alert"></p></form>';
+ $a('fpTo').textContent=r.em;if(users()[r.em].google){c.querySelector('h3').textContent='Set a password';c.querySelector('p').insertAdjacentHTML('afterend','<p class="auth-fine" style="margin:6px 0 0">This account was created with Google. Setting a password lets you also sign in with your email and password.</p>')}wireEyes(c);$a('fpN').addEventListener('input',()=>pwMeter($a('fpN').value,r.em,''));
+ $a('fpForm').onsubmit=e=>{e.preventDefault();const err=$a('fpErr'),pw=$a('fpN').value;
+  if(pw.length<8){err.textContent='Password must be at least 8 characters.';return}
+  if(pw!==$a('fpN2').value){err.textContent='Passwords do not match.';return}
+  const all=users(),u=all[r.em];if(!u){err.textContent='Account not found.';return}
+  const salt=newSalt();u.salt=salt;u.hash=hashPw(pw,salt);LS.set('na_users',all);
+  const rs=resets();delete rs[token];LS.set('na_resets',rs);history.replaceState(null,'',location.pathname+location.search);
+  AUTH_NOTE='Password changed. Please sign in with your new password.';renderAuth('in')}}
+function handleResetHash(){const m=location.hash.match(/^#reset=([a-f0-9]{32})$/);if(!m)return;openAuth('in');resetForm(m[1])}
+window.addEventListener('hashchange',handleResetHash);handleResetHash();
+</script>
+</body>
+</html>
