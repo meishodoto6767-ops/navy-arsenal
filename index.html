@@ -894,7 +894,7 @@ function placeOrder(lines,total){const err=$m('payErr'),fail=t=>{err.textContent
 
 /* ===== Order emails to the customer (placed / processing / shipped / delivered / cancelled) ===== */
 /* In EmailJS make a 3rd template: To Email = {{to_email}}, then paste its Template ID below. */
-const ORDER_TEMPLATE='YOUR_ORDER_TEMPLATE_ID';
+const ORDER_TEMPLATE='template_r7hqwts';
 const orderMailReady=()=>![ORDER_TEMPLATE,EMAILJS.service,EMAILJS.key].some(v=>/^YOUR_/.test(v));
 const STATUS_MSG={Pending:'We received your order. We will start processing it soon.',Processing:'Good news! We are now preparing your order.',Shipped:'Your order has been shipped and is on its way to you.',Delivered:'Your order has been delivered. Thank you for shopping with Naval Arsenal!',Cancelled:'Your order has been cancelled. If you did not ask for this, please contact us by replying to this email.'};
 async function mailOrder(email,o,st){if(!orderMailReady()||!o)return false;
